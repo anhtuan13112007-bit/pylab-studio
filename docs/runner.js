@@ -73,6 +73,7 @@ async function runJob(data, port) {
     installedRequirements = requirements
     scope = runtime.toPy({})
     scope.set('_package_issues', JSON.stringify(issues))
+    scope.set('_known_imports', JSON.stringify(Object.keys(data.imports)))
     scope.set('_echo', text => append('input', text))
     scope.set('_next_input', () => {
       flush()
@@ -168,11 +169,19 @@ except BaseException as _exc:
     _ok = False
     traceback.print_exception(type(_exc), _exc, _exc.__traceback__.tb_next)
     if isinstance(_exc, ModuleNotFoundError):
+        import difflib
         _module = (_exc.name or "").partition(".")[0]
         _reason = json.loads(_package_issues).get(_module)
         if _reason:
             print(_reason, file=sys.stderr)
+        _known = sys.stdlib_module_names.union(json.loads(_known_imports))
+        if _module and _module not in _known:
+            _similar = difflib.get_close_matches(_module, sorted(_known), n=1, cutoff=0.8)
+            if _similar:
+                print(f"Kiểm tra tên thư viện. Có phải bạn muốn import {_similar[0]}?", file=sys.stderr)
         print("Mở Gói và tệp để chọn tên gói trên PyPI hoặc xuất notebook chạy bằng CPython.", file=sys.stderr)
+    elif isinstance(_exc, AttributeError):
+        print("Kiểm tra tên hàm hoặc thuộc tính sau dấu chấm, kể cả chữ hoa và chữ thường.", file=sys.stderr)
     if isinstance(_exc, EOFError):
         print("Đã kết thúc luồng nhập. Bạn có thể chạy lại hoặc bổ sung dữ liệu ở thẻ Đầu vào.", file=sys.stderr)
 sys.stdout.flush()

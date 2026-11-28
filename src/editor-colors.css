@@ -1,4 +1,7 @@
 /* Python syntax colors follow the application theme. */
+:root{--tok-punctuation:#405771}
+:root[data-theme=dark]{--tok-punctuation:#bdcbe0}
+:root[data-theme=light][data-editor-contrast=bright] .editor-pane{--tok-punctuation:#ddeaff}
 :root{--tok-keyword:#893b80;--tok-string:#26704a;--tok-number:#924219;--tok-function:#795000;--tok-comment:#69766b;
   --tok-variable:#224e80;--tok-module:#006667;--tok-property:#5e468f;--tok-operator:#843c53}
 :root[data-theme=dark]{--tok-keyword:#dfa1da;--tok-string:#a4d3a2;--tok-number:#ffc598;--tok-function:#f7df8e;--tok-comment:#a5b2a3;

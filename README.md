@@ -4,6 +4,8 @@ Viết mã Python bằng tiếng Việt, chạy ngay trong trình duyệt và gi
 
 **[Mở AT Python trên Vercel](https://at-python.vercel.app/)** · [GitHub Pages](https://anhtuan13112007-bit.github.io/pylab-studio/) · [Mã nguồn](https://github.com/anhtuan13112007-bit/pylab-studio)
 
+Để tiếp tục phát triển, xem bản tổng hợp tính năng, bản phát hành, đường dẫn, tệp nguồn và cách kiểm tra. [Hồ sơ bàn giao AT Python](BAN-GIAO-AT-PYTHON.md)
+
 ## 1. Mở bản local
 
 Trên máy Windows đã có bản dựng, nhấp đúp **`Mo-AT-Python.cmd`** ở thư mục gốc của dự án. Tệp này dùng Node.js để phục vụ thư mục `docs` và mở trình duyệt. Giữ cửa sổ máy chủ trong lúc học, nhấn `Ctrl+C` khi muốn đóng. Bạn có thể ngắt Internet sau khi đã có bản dựng trên máy.
@@ -31,7 +33,7 @@ Mở địa chỉ máy chủ in ra, mặc định là `http://127.0.0.1:4173`. M
 
 | Khu vực | Bạn có thể làm gì |
 | --- | --- |
-| Thanh trên | Bấm mũi tên **⌃** ở góc phải để thu thanh có nút **Hình nền** lên trên. Bấm mũi tên **⌄** ở mép trên để mở lại. Nút dùng được bằng chuột, cảm ứng hoặc phím Tab rồi Enter. Trình duyệt nhớ lựa chọn sau khi tải lại, riêng cho bản local và GitHub Pages. |
+| Thanh trên | Bấm mũi tên **⌃** ở góc phải để thu thanh có nút **Hình nền** lên trên. Bấm mũi tên **⌄** ở mép trên để mở lại. Nút dùng được bằng chuột, cảm ứng hoặc phím Tab rồi Enter. Trình duyệt nhớ lựa chọn sau khi tải lại, riêng cho từng địa chỉ web. |
 | Thanh bên | Mũi tên trên thanh trên cùng thu hoặc mở thanh AT Python. Chuyển giữa trình soạn thảo và thư viện. Dấu `+` tạo tệp. Nút `⋯` đổi tên hoặc xóa tệp sau khi xác nhận. Nhập mã UTF-8 từ tệp `.py` tối đa 1 MB. Tệp nhập trùng tên nhận hậu tố. |
 | Trình soạn thảo | Tô màu cú pháp, đánh số dòng, thụt lề 4 dấu cách, đánh dấu cặp ngoặc, gấp khối, tìm trong mã và hoàn tác. Thanh dưới hiển thị vị trí con trỏ. |
 | Bàn làm việc | Lần chạy đầu của bài khởi động Python. Khi sửa và chạy lại cùng bài, trang dùng lại Python và những thư viện đã nạp. Nút Dừng kết thúc cả bộ chạy, kể cả khi mã lặp vô hạn. |
@@ -42,7 +44,7 @@ Mở địa chỉ máy chủ in ra, mặc định là `http://127.0.0.1:4173`. M
 | Thư viện mẫu | 8 bài về biến, nhập liệu, vòng lặp, dữ liệu và toán học. Tìm theo tên, chủ đề, tên tệp hoặc mô tả. Mở lại một mẫu sẽ quay về bản bạn đã sửa. |
 | Thiết bị và hiển thị | Bài làm và giao diện sáng/tối được lưu trong trình duyệt. Máy tính hiển thị mã và kết quả cạnh nhau. Điện thoại xếp hai khung theo chiều dọc và thu thanh bên vào nút menu. |
 
-Trang mở đầu tự chạy bài chào mẫu khi không gian chỉ còn tệp mẫu nguyên bản. Các tệp bạn tự viết chạy khi bạn bấm **Chạy mã**. Bài làm trên bản local và bản GitHub Pages có vùng lưu riêng. Dùng tải xuống và nhập tệp để chuyển giữa hai nơi. Bài làm có thể mất khi xóa dữ liệu trang hoặc đóng phiên riêng tư.
+Trang mở đầu tự chạy bài chào mẫu khi không gian chỉ còn tệp mẫu nguyên bản. Các tệp bạn tự viết chạy khi bạn bấm **Chạy mã**. Bản local, GitHub Pages và Vercel có vùng lưu bài riêng. Dùng tải xuống và nhập tệp để chuyển bài giữa các địa chỉ. Bài làm có thể mất khi xóa dữ liệu trang hoặc đóng phiên riêng tư.
 
 Kéo tay nắm có vạch chéo ở chân trình soạn thảo hoặc Terminal để đổi kích thước. Trên máy tính, hai khung chia sẻ chiều rộng và có chiều cao riêng. Khi xếp dọc trên điện thoại, bạn chỉnh được cả hai chiều của từng khung độc lập. Bạn cũng có thể bấm tay nắm (hoặc dùng Tab rồi Enter), chỉnh hai thanh trượt bằng phím mũi tên và chọn **Mặc định** để đặt lại. Trình duyệt nhớ kích thước riêng cho hai kiểu bố cục.
 
@@ -54,7 +56,9 @@ Khi dùng ảnh hoặc video ở chế độ sáng và đặt **độ trong su�
 
 Khi gõ `import sympy as sp` rồi `x = sp.symbols("x")`, bạn sẽ thấy tên thư viện, biến, tên hàm và chuỗi có màu riêng. Sau khi bạn ngừng gõ khoảng nửa giây, Ruff kiểm tra tệp đang mở ngay trên thiết bị. Lần kiểm tra đầu tiên cần tải bộ phân tích đi kèm trang. Các lần sau dùng lại bộ phân tích trong cùng thẻ trình duyệt.
 
-Nếu viết `if x > 0` và quên dấu `:`, trình soạn thảo đánh dấu vị trí và gợi ý thêm dấu hai chấm. Nếu gõ `pritn(x)`, bảng dưới vùng mã nhắc kiểm tra tên `pritn`. Bấm vào một mục để tới vị trí cần sửa. Bảng tự cập nhật khi bạn gõ tiếp. Các lỗi phụ thuộc vào dữ liệu, như chia cho số 0, hiện trong Terminal khi chạy bài.
+Ngoặc, dấu phân cách, ký tự thoát, decorator, chú thích kiểu và phần định dạng của f-string cũng có màu theo giao diện. Nếu gõ `np.array([1])` trước khi khai báo `np`, bảng gợi ý `import numpy as np`. Thử `pritn(1)`, `improt math`, `if True` thiếu dấu hai chấm, hoặc `[1 2]` thiếu dấu phẩy để xem từng gợi ý. Bấm một mục để tới dòng cần sửa. Bảng tự cập nhật khi bạn gõ tiếp.
+
+Khi chạy, Terminal hiện traceback cho lỗi phụ thuộc vào thư viện hoặc dữ liệu thực tế. Ví dụ, `import numppy` có thể nhận gợi ý `numpy`. Một tên mới hợp lệ hoặc một phép tính cho ra kết quả khác ý định vẫn cần người viết kiểm tra bằng dữ liệu mẫu. Chạy `npm run test:editor` để rà các đoạn mã mẫu, màu cú pháp và gợi ý tiếng Việt sau mỗi lần sửa.
 
 ### Khi chạy lại một bài
 
@@ -117,8 +121,8 @@ print(binh_phuong(7))
 | `src/terminal.js`, `src/sandbox.js`, `public/sandbox.html` | Dựng khung cách ly, chuyển các tài nguyên công khai và trả dòng nhập qua kênh riêng cho từng lượt chạy. `public/terminal-sw.js` gỡ đăng ký bản cầu nối cũ khi trình duyệt cập nhật. |
 | `src/main.js` | Điều hướng, nút bấm, quản lý tệp, lọc mẫu, chủ đề, phím tắt và giao tiếp với Web Worker. |
 | `src/editor.js` | Ánh xạ vai trò cú pháp sang nhóm màu CodeMirror, cấu hình thời gian chờ kiểm tra và bảng lỗi. Đổi bảng màu từng giao diện trong `src/editor-colors.css`. |
-| `src/python-lint-worker.js` | Nạp Ruff WebAssembly, chọn phiên bản Python và các quy tắc phân tích trên luồng riêng. |
-| `src/python-diagnostics.js` | Chuyển vị trí lỗi Ruff sang vị trí trong CodeMirror, chọn mức cảnh báo và viết gợi ý tiếng Việt. |
+| `src/python-lint-worker.js`, `src/python-lint-rules.js` | Nạp Ruff WebAssembly trên luồng riêng. Tệp quy tắc chọn phiên bản Python, các phép kiểm tra và gợi ý tiếng Việt. |
+| `src/python-diagnostics.js`, `scripts/editor.test.mjs` | Chuyển vị trí lỗi Ruff sang CodeMirror, chọn mức cảnh báo và kiểm thử màu cùng gợi ý trên các bài mẫu. |
 | `vercel.json` | Cấu hình Vercel để phục vụ bản dựng trong `docs/` từ thư mục gốc của kho. |
 | `src/examples.js` | Nội dung mặc định `starter` và các bài trong Thư viện mẫu. |
 | `src/storage.js` | Đọc, ghi không gian làm việc phiên bản 1 và kiểm tra tên tệp. |
@@ -181,7 +185,7 @@ $('copy-code').onclick = async () => {
 
 ### Import thư viện
 
-**Gói đi kèm.** Bản local có Matplotlib 3.8.4, pandas 2.2.3, SciPy 1.14.1, NumPy 2.0.2, SymPy 1.13.3, mpmath 1.3.0, micropip và các phụ thuộc tương ứng. Bạn có thể chạy các bài dùng chúng khi ngắt Internet. Khi truy cập web công khai, trình duyệt tải những tệp cần thiết từ GitHub Pages.
+**Gói đi kèm.** Bản local có Matplotlib 3.8.4, pandas 2.2.3, SciPy 1.14.1, NumPy 2.0.2, SymPy 1.13.3, mpmath 1.3.0, micropip và các phụ thuộc tương ứng. Bạn có thể chạy các bài dùng chúng khi ngắt Internet. Khi truy cập web công khai, trình duyệt tải những tệp cần thiết từ địa chỉ AT Python đang mở.
 
 **Tự tìm gói.** Bấm **Chạy mã** sau khi viết `import` hoặc `from … import …`. AT Python đọc các lệnh import trong bài và trong các tệp Python mà bài đó sử dụng. Bộ nạp ưu tiên mô-đun có sẵn và tra danh mục Pyodide. Tên import ngoài danh mục sẽ báo để bạn chọn tệp hoặc khai báo gói. Muốn tải gói ngoài bản đóng sẵn, mở **Gói và tệp**, bật quyền Internet cho bài hiện tại và bấm **Lưu**.
 
@@ -239,7 +243,7 @@ Chỉnh mã nguồn trong thư mục dự án và thử trên máy. Sau đó:
 ```sh
 npm run build
 git status
-git add -- docs src public scripts index.html package.json package-lock.json vite.config.js vercel.json README.md
+git add -- docs src public scripts index.html package.json package-lock.json vite.config.js vercel.json README.md BAN-GIAO-AT-PYTHON.md
 git diff --cached --name-only
 git commit -m "Cap nhat bai mau Python"
 git push origin main
@@ -251,9 +255,9 @@ Trước khi xuất bản, thử chạy một bài mẫu, một bài có `input(
 
 ### Xuất bản cùng bản dựng lên Vercel
 
-Dự án `at-python` hiện dùng **Drop to Deploy**. Để cập nhật cùng địa chỉ web, chạy `npm run build`, mở trang quản lý của **dự án hiện có** rồi kéo thư mục `docs/` vào đó. Khi Vercel báo **Ready**, mở website và chạy thử một bài. [Quản lý dự án trên Vercel](https://vercel.com/anhtuan13112007-5937/at-python)
+Dự án Vercel `at-python` đã kết nối với kho `anhtuan13112007-bit/pylab-studio`. Nhánh production là `main` và thư mục gốc là `.`. Nếu thiết lập lại từ đầu, kết nối tài khoản GitHub trong **Account → Authentication**, cấp quyền ứng dụng Vercel cho kho này rồi chọn **Settings → Git → Connect** trong dự án hiện có. [Quản lý dự án trên Vercel](https://vercel.com/anhtuan13112007-5937/at-python)
 
-Nếu muốn tự triển khai mỗi lần đẩy mã lên GitHub, chọn **Connect Git Repository** trong dự án trên, liên kết với kho `anhtuan13112007-bit/pylab-studio` và chọn nhánh production `main`. Giữ thư mục gốc của dự án là `.`. Cấu hình `vercel.json` dùng bản đã dựng trong `docs/`, nên cần commit thư mục này khi thay đổi ứng dụng.
+Với kết nối Git đang hoạt động, mỗi lần đẩy lên `main`, Vercel tự chạy `npm ci`, `npm run build` và xuất bản thư mục `docs/` theo `vercel.json`. Trong **Deployments**, kiểm tra commit mới nhất đã đạt **Ready** ở môi trường **Production**. GitHub Pages và lối tắt local dùng bản `docs/` đã lưu trong kho, nên khi sửa ứng dụng hãy dựng lại và commit cả thư mục đó.
 
 Bài làm được lưu riêng theo địa chỉ web. Để chuyển bài giữa local, GitHub Pages và Vercel, hãy xuất rồi nhập tệp `.py`.
 

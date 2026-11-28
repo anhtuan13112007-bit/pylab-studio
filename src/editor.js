@@ -9,19 +9,28 @@ import { lintGutter, linter } from '@codemirror/lint'
 import { checkPython } from './python-diagnostics.js'
 
 const basePython = python()
-const pythonSupport = new LanguageSupport(basePython.language.configure({props: [styleTags({
+export const pythonSupport = new LanguageSupport(basePython.language.configure({props: [styleTags({
   'ImportStatement/VariableName': t.namespace,
-  'MemberExpression/VariableName': t.special(t.variableName)
+  'MemberExpression/VariableName': t.special(t.variableName),
+  'Decorator/VariableName Decorator/PropertyName': t.meta,
+  'TypeDef': t.punctuation,
+  'TypeDefinition KeywordPattern ParamList FormatSelfDoc': t.operator,
+  'TypeDef/VariableName': t.typeName,
+  'TypeDefinition/type': t.definitionKeyword,
+  'TypeDefinition/VariableName TypeParam/VariableName': t.typeName,
+  '":"': t.separator
 })]}), basePython.support)
 
-const colors = HighlightStyle.define([
+export const colors = HighlightStyle.define([
   {tag:[t.keyword,t.controlKeyword],color:'var(--tok-keyword)'},
   {tag:[t.string,t.special(t.string)],color:'var(--tok-string)'},
   {tag:[t.number,t.bool,t.null],color:'var(--tok-number)'},
   {tag:t.variableName,color:'var(--tok-variable)'},
-  {tag:[t.namespace,t.className,t.special(t.variableName)],color:'var(--tok-module)'},
+  {tag:[t.namespace,t.typeName,t.className,t.special(t.variableName)],color:'var(--tok-module)'},
   {tag:t.propertyName,color:'var(--tok-property)'},
   {tag:t.operator,color:'var(--tok-operator)'},
+  {tag:t.punctuation,color:'var(--tok-punctuation)'},
+  {tag:[t.escape,t.modifier,t.meta],color:'var(--tok-property)'},
   {tag:[t.function(t.variableName),t.function(t.propertyName),t.standard(t.variableName)],color:'var(--tok-function)'},
   {tag:t.comment,color:'var(--tok-comment)',fontStyle:'italic'}
 ])

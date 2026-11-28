@@ -7,7 +7,8 @@
     "dev": "node scripts/runtime.mjs && vite --host 127.0.0.1",
     "build": "node scripts/runtime.mjs && vite build",
     "start": "node scripts/serve.mjs",
-    "test:security": "node --test scripts/security.test.mjs"
+    "test:security": "node --test scripts/security.test.mjs",
+    "test:editor": "node --test scripts/editor.test.mjs"
   },
   "dependencies": {
     "@astral-sh/ruff-wasm-web": "0.17.6",

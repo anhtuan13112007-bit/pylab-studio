@@ -1,0 +1,88 @@
+# AT Python · Hồ sơ bàn giao
+
+Cập nhật ngày 29/11/2026. AT Python là phòng thực hành Python bằng tiếng Việt. Mã chạy ngay trong trình duyệt bằng CPython 3.12.7 qua Pyodide 0.27.7. Người học có thể mở web và bắt đầu gõ ngay.
+
+## Địa chỉ và bản đang sửa
+
+| Nơi | Đường dẫn hoặc vị trí | Mục đích |
+| --- | --- | --- |
+| Web chính | [at-python.vercel.app](https://at-python.vercel.app/) | Địa chỉ cố định để học và chia sẻ |
+| GitHub Pages | [Mở bản Pages](https://anhtuan13112007-bit.github.io/pylab-studio/) | Phục vụ thư mục `docs/` đã commit |
+| Mã nguồn | [anhtuan13112007-bit/pylab-studio](https://github.com/anhtuan13112007-bit/pylab-studio) | Nhánh phát hành `main` |
+| Vercel | [Deployments](https://vercel.com/anhtuan13112007-5937/at-python/deployments) · [Cài đặt Git](https://vercel.com/anhtuan13112007-5937/at-python/settings/git) | Dự án `at-python`, xem commit, trạng thái và nhật ký build |
+| GitHub | [Actions](https://github.com/anhtuan13112007-bit/pylab-studio/actions) · [Lịch sử thay đổi](https://github.com/anhtuan13112007-bit/pylab-studio/commits/main/) | Theo dõi bản Pages và tìm phiên bản cũ |
+| Bản Windows | `D:\WEB VIBE CODE HỌC TẬP\Online python` | Mở `Mo-AT-Python.cmd`. Địa chỉ mặc định là `http://127.0.0.1:4173` |
+| Hướng dẫn sử dụng | [README.md](README.md) | Học bằng bài mẫu, xem phím tắt, thêm mô-đun và xuất notebook |
+
+## Tính năng đang có
+
+| Khu vực | Thao tác và hành vi |
+| --- | --- |
+| Soạn mã | CodeMirror tô màu từ khóa, biến, hàm, thuộc tính, lớp, số, chuỗi, chú thích, toán tử và dấu câu. Có tìm kiếm, hoàn tác, gấp khối, khớp ngoặc, thụt lề, số dòng và vị trí con trỏ. |
+| Gợi ý lỗi | Ruff chạy trong Web Worker sau khoảng 550 ms ngừng gõ. Dấu gạch dưới, dấu ở lề và bảng tiếng Việt chỉ vị trí cần sửa. `F8` chuyển tới lỗi tiếp theo. `Ctrl+Shift+M` mở bảng. |
+| Chạy và dừng | Dùng nút **Chạy mã**, `Ctrl+B` hoặc `Ctrl+Enter`. `Shift+F5` dừng cả chương trình đang lặp hoặc chờ nhập. Terminal hiển thị kết quả, traceback và thời gian chạy. |
+| Nhập liệu | Dùng `input()` trực tiếp trong Terminal trên trình duyệt hỗ trợ JSPI, hoặc chuẩn bị sẵn các dòng trong thẻ **Đầu vào**. `Ctrl+D` báo hết đầu vào. |
+| Tệp và lưu bài | Tạo, đổi tên, xóa, tải xuống hoặc nhập tệp `.py`. Bài được tự lưu trên thiết bị. Trong **Gói và tệp**, chọn những tệp khác trong bài mà chương trình được phép import. |
+| Bài mẫu | Tám bài có thể tìm theo tên, chủ đề và mô tả. Bao gồm chào hỏi, Fibonacci, kim tự tháp sao, nhập liệu, trung bình, số nguyên tố, đếm từ và phương trình bậc nhất. |
+| Thư viện và đồ thị | Đi kèm NumPy, SymPy, SciPy, pandas, Matplotlib, mpmath và micropip. Xem hình Matplotlib trong giao diện và tải PNG. Có thể bật Internet riêng cho bài để nạp gói tương thích. |
+| Notebook | Xuất bài, các mô-đun đã chọn và đầu vào thành `.ipynb` để mở bằng Jupyter hoặc Colab. |
+| Giao diện | Chế độ sáng/tối, ảnh hoặc video nền từ thiết bị, nút tạm dừng video, chỉnh độ trong suốt của hai khung. Màu chữ thích ứng với nền trong suốt. Vùng chọn dùng màu tương phản. |
+| Bố cục và chuột | Kéo tay nắm hoặc dùng hộp chỉnh kích thước để đổi rộng/cao. Hai khung chia chiều rộng trên máy tính và xếp dọc trên màn hình nhỏ. Có thể thu thanh trên và thanh bên. Hiệu ứng neon áp dụng cho các điều khiển ngoài vùng code và Terminal. |
+
+Bản local, Pages và Vercel lưu bài theo từng địa chỉ. Khi muốn chuyển bài giữa các bản, tải tệp `.py` về rồi nhập lại. Khóa lịch sử `pylab.workspace.v1` vẫn dùng sau khi đổi tên web để giữ bài cũ trong cùng trình duyệt và địa chỉ.
+
+## Sửa đúng nơi
+
+| Việc cần sửa | Tệp |
+| --- | --- |
+| Bố cục, lời dẫn, nút và hành vi | `index.html`, `src/style.css`, `src/main.js` |
+| Màu từng vai trò cú pháp, vùng chọn, bảng lỗi | `src/editor.js`, `src/editor-colors.css` |
+| Kiểm tra Python khi gõ | `src/python-lint-rules.js` chọn quy tắc và gợi ý, `src/python-lint-worker.js` nạp Ruff, `src/python-diagnostics.js` đặt dấu lỗi theo tọa độ UTF-16 |
+| Chạy Python, nhập/xuất và lỗi khi chạy | `src/sandbox.js`, `src/terminal.js`, `public/sandbox.html`, `public/runner.js` |
+| Thư viện, quyền và import giữa các tệp | `scripts/runtime.mjs`, `public/package-loader.js`, `public/workspace-imports.py`, `public/install-packages.py`, `src/run-permissions.js` |
+| Bài mẫu, lưu bài, xuất notebook | `src/examples.js`, `src/storage.js`, `src/notebook.js` |
+| Hình nền, kích thước, hiệu ứng, đồ thị | `src/appearance*.js`, `src/background-*.js`, `src/pane-sizing.js`, `src/pointer-effects.js`, `src/plots.js`, `src/matplotlib-backend.py` |
+| Build và phát hành | `package.json`, `package-lock.json`, `vite.config.js`, `vercel.json`, `scripts/serve.mjs` |
+| Kiểm thử hồi quy | `scripts/editor.test.mjs` cho màu và gợi ý, `scripts/security.test.mjs` cho quyền và vùng cách ly |
+
+Mỗi lượt chạy tạo bộ biến và thư mục bài mới. Khi chạy lại cùng bài, trình thông dịch và các gói đã nạp được dùng lại. Đổi bài, đổi quyền, dừng chương trình, gặp lỗi chạy hoặc hết thời gian nghỉ sẽ kết thúc phiên. Đồng hồ trong Terminal đo thời gian thực thi sau bước chuẩn bị Python và gói.
+
+## Quy trình cập nhật
+
+1. Mở Terminal ở thư mục dự án. Cài Node.js 22.12+ và chạy `npm ci` khi mới tải kho hoặc khi lockfile đổi.
+2. Chạy `npm run dev`, mở địa chỉ Vite in ra rồi sửa tệp nguồn. Khi đổi cấu trúc lưu bài, thử mở lại một bài từ phiên bản cũ.
+3. Chạy `npm run test:editor`, `npm run test:security` và `npm run build`. Chạy `npm start` hoặc nhấp `Mo-AT-Python.cmd` để thử đúng bản dựng.
+4. Xem `git status` và `git diff`. Commit các tệp nguồn, tài liệu và thay đổi trong `docs/`, sau đó `git push origin main`.
+5. Vercel nhận push từ GitHub, chạy `npm ci`, `npm run build` và phục vụ `docs/`. Mở **Deployments**, đối chiếu mã commit của **Production** và trạng thái **Ready**. GitHub Pages dùng nguồn `main /docs`; kiểm tra tiến trình **pages build and deployment** trong Actions.
+
+Khi sửa trực tiếp mã nguồn trên GitHub, Vercel sẽ tự dựng bản mới. Để bản mở bằng lối tắt Windows và GitHub Pages cũng có thay đổi đó, hãy lấy mã mới về, chạy build và đưa `docs/` đã dựng vào kho. Vite dùng đường dẫn tương đối để cùng một ứng dụng chạy ở cả tên miền gốc lẫn đường dẫn con của Pages.
+
+## Thử nhanh sau một lần sửa
+
+| Nhập hoặc thực hiện | Kết quả mong đợi |
+| --- | --- |
+| Gõ `np.array([1])` | Gợi ý thêm `import numpy as np`. Thêm dòng import thì dấu báo biến mất. |
+| Gõ `pritn(1)`, `improt math` hoặc `print(chua_gan)` | Nhận lần lượt gợi ý `print()`, từ khóa `import` hoặc tên chưa được định nghĩa. |
+| Thử `if True` thiếu `:`, `x=[1 2]`, `x=[1,2)` và chuỗi thiếu nháy đóng | Bảng lỗi gợi ý dấu hai chấm, dấu phẩy, kiểm tra cặp ngoặc hoặc đóng chuỗi. |
+| Chạy `import numppy` hoặc gọi `math.squrt(4)` sau `import math` | Terminal chỉ vị trí và loại lỗi. Tên thư viện gần đúng có thể nhận gợi ý `numpy`. |
+| Chạy ví dụ SymPy bên dưới hai lần | In `x**3/3` cả hai lần. Khi cùng phiên, lần sau dùng lại SymPy đã nạp. |
+| Chuyển sáng/tối, bôi đen nhiều dòng và đổi hình nền | Chữ, số dòng và vùng chọn vẫn đọc được. Kéo tay nắm rồi tải lại để thử lưu kích thước. |
+
+```python
+import sympy as sp
+
+x = sp.symbols("x")
+print(sp.integrate(x**2, x))
+```
+
+Màu thể hiện vai trò cú pháp. Kiểm tra tĩnh có thể phát hiện tên chưa khai báo, còn tên thuộc tính do thư viện tạo hoặc lỗi phụ thuộc vào đầu vào thường phải chạy mới biết. Hãy dùng bài thử với kết quả đã biết cho lỗi logic và công thức toán.
+
+## Các mốc đáng tra lại
+
+| Commit hoặc mốc | Thay đổi |
+| --- | --- |
+| `8db4b30`, `a77bbf7`, `2492470` | Cách ly bộ chạy, hình nền riêng, video nền, độ trong suốt và thu thanh trên |
+| `7ae3a73`, `e0d79b7` | Đổi tên AT Python, hai khung đổi kích thước, hiệu ứng chuột và vùng chọn tương phản |
+| `43a8789` | Dùng lại bộ chạy và thư viện, tăng độ tương phản chữ trên nền ảnh/video |
+| `7e8033b`, `d4a13c9` | Tô màu lời gọi hàm, kiểm tra bằng Ruff, đưa web lên tên miền Vercel |
+| 29/11/2026 | Kết nối GitHub với dự án Vercel, dựng tự động từ mã nguồn, mở rộng màu và gợi ý tiếng Việt, thêm bộ kiểm thử trình soạn thảo và hồ sơ bàn giao |

@@ -1,10 +1,8 @@
 import init, { PositionEncoding, Workspace } from '@astral-sh/ruff-wasm-web'
 import wasmUrl from '@astral-sh/ruff-wasm-web/ruff_wasm_bg.wasm?url'
+import { lintOptions } from './python-lint-rules.js'
 
-const ready = init({module_or_path:wasmUrl}).then(() => new Workspace({
-  'target-version':'py312',
-  lint:{select:['F821','F823','F631','F632','F701','F702','F706']}
-}, PositionEncoding.Utf16))
+const ready = init({module_or_path:wasmUrl}).then(() => new Workspace(lintOptions, PositionEncoding.Utf16))
 
 self.onmessage = async ({data:{id, code}}) => {
   try {

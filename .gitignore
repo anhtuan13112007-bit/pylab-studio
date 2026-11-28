@@ -4,3 +4,4 @@ public/runtime/
 *.log
 .DS_Store
 .env*
+.vercel
