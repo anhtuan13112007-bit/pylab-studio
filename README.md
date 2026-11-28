@@ -2,7 +2,7 @@
 
 Viết mã Python bằng tiếng Việt, chạy ngay trong trình duyệt và giữ bài làm trên thiết bị. Bản phát hành dùng CPython 3.12.7 qua Pyodide 0.27.7. Cả trình soạn thảo, biểu tượng và bộ chạy Python đều nằm trong bản web.
 
-**[Mở AT Python](https://anhtuan13112007-bit.github.io/pylab-studio/)** · **[Mã nguồn](https://github.com/anhtuan13112007-bit/pylab-studio)**
+**[Mở AT Python trên Vercel](https://at-python.vercel.app/)** · [GitHub Pages](https://anhtuan13112007-bit.github.io/pylab-studio/) · [Mã nguồn](https://github.com/anhtuan13112007-bit/pylab-studio)
 
 ## 1. Mở bản local
 
@@ -251,7 +251,11 @@ Trước khi xuất bản, thử chạy một bài mẫu, một bài có `input(
 
 ### Xuất bản cùng bản dựng lên Vercel
 
-Trong Vercel, chọn **Add New → Project**, kết nối GitHub và nhập kho `anhtuan13112007-bit/pylab-studio`. Giữ thư mục gốc của dự án là `.` rồi chọn **Deploy**. Cấu hình `vercel.json` dùng các tệp đã dựng sẵn trong `docs/` và bỏ qua bước cài gói, biên dịch trên Vercel. Sau khi liên kết kho với dự án Vercel, các lần đẩy lên nhánh production `main` sẽ cập nhật website. Bài làm được lưu riêng theo địa chỉ web. Để chuyển bài giữa local, GitHub Pages và Vercel, hãy xuất rồi nhập tệp `.py`.
+Dự án `at-python` hiện dùng **Drop to Deploy**. Để cập nhật cùng địa chỉ web, chạy `npm run build`, mở trang quản lý của **dự án hiện có** rồi kéo thư mục `docs/` vào đó. Khi Vercel báo **Ready**, mở website và chạy thử một bài. [Quản lý dự án trên Vercel](https://vercel.com/anhtuan13112007-5937/at-python)
+
+Nếu muốn tự triển khai mỗi lần đẩy mã lên GitHub, chọn **Connect Git Repository** trong dự án trên, liên kết với kho `anhtuan13112007-bit/pylab-studio` và chọn nhánh production `main`. Giữ thư mục gốc của dự án là `.`. Cấu hình `vercel.json` dùng bản đã dựng trong `docs/`, nên cần commit thư mục này khi thay đổi ứng dụng.
+
+Bài làm được lưu riêng theo địa chỉ web. Để chuyển bài giữa local, GitHub Pages và Vercel, hãy xuất rồi nhập tệp `.py`.
 
 Khi thay màu hoặc quy tắc bắt lỗi, thử đoạn SymPy ở trên ở cả giao diện sáng lẫn tối. Xóa dấu hai chấm sau một câu `if`, sửa lại rồi thử một tên chưa khai báo. Kiểm tra các dấu lỗi xuất hiện và biến mất đúng dòng trên cả bản local lẫn bản đã triển khai.
 
