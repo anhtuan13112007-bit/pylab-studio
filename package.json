@@ -10,15 +10,17 @@
     "test:security": "node --test scripts/security.test.mjs"
   },
   "dependencies": {
-    "codemirror": "6.0.2",
+    "@astral-sh/ruff-wasm-web": "0.17.6",
+    "@codemirror/commands": "^6.8.1",
     "@codemirror/lang-python": "6.2.1",
     "@codemirror/language": "^6.11.0",
+    "@codemirror/lint": "6.9.8",
     "@codemirror/state": "^6.5.2",
     "@codemirror/view": "^6.37.0",
-    "@codemirror/commands": "^6.8.1",
     "@lezer/highlight": "^1.2.1",
-    "pyodide": "0.27.7",
-    "lucide": "npm:lucide-static@0.468.0"
+    "codemirror": "6.0.2",
+    "lucide": "npm:lucide-static@0.468.0",
+    "pyodide": "0.27.7"
   },
   "devDependencies": {
     "vite": "^7.0.0"

@@ -1,13 +1,16 @@
 /* Python syntax colors follow the application theme. */
-:root{--tok-keyword:#893b80;--tok-string:#26704a;--tok-number:#986026;--tok-function:#285d91;--tok-comment:#69766b}
-:root[data-theme=dark]{--tok-keyword:#dfa1da;--tok-string:#a4d3a2;--tok-number:#ecc695;--tok-function:#a4c6ec;--tok-comment:#a5b2a3}
+:root{--tok-keyword:#893b80;--tok-string:#26704a;--tok-number:#924219;--tok-function:#795000;--tok-comment:#69766b;
+  --tok-variable:#224e80;--tok-module:#006667;--tok-property:#5e468f;--tok-operator:#843c53}
+:root[data-theme=dark]{--tok-keyword:#dfa1da;--tok-string:#a4d3a2;--tok-number:#ffc598;--tok-function:#f7df8e;--tok-comment:#a5b2a3;
+  --tok-variable:#aed3ff;--tok-module:#7cdecf;--tok-property:#d6bafa;--tok-operator:#ffadad}
 
 /* A narrow dark outline keeps pale glyphs legible over both bright and dark
    frames without adding a veil over the wallpaper. */
 :root[data-theme=light][data-editor-contrast=bright] .editor-pane {
   --code-ink:#f8fafc; --code-muted:#dce4ef;
   --tok-keyword:#f4c6f3; --tok-string:#baf3c9; --tok-number:#ffdc9b;
-  --tok-function:#bbddff; --tok-comment:#d5dce6;
+  --tok-function:#ffdf84; --tok-comment:#d5dce6;
+  --tok-variable:#baddff; --tok-module:#7aefdc; --tok-property:#e4c8ff; --tok-operator:#ffb5ab;
   --code-shadow:0 1px 2px #121923,-1px 0 1px #121923,1px 0 1px #121923,0 -1px 1px #121923;
 }
 .editor-pane .cm-content,.editor-pane #filename {color:var(--code-ink,var(--ink));text-shadow:var(--code-shadow,none)}
@@ -46,5 +49,8 @@
 }
 
 .file-row{display:flex;align-items:center;min-width:0;gap:2px}.file-row .file-link{flex:1;min-width:0}
+#editor .cm-panel-lint,#editor .cm-tooltip-lint {background:var(--surface);color:var(--ink);text-shadow:none}
+#editor .cm-panel-lint ul {max-height:7rem}
+#editor .cm-panel-lint [aria-selected=true] {background:var(--active);color:var(--ink)}
 .file-options{flex:none;opacity:.5}.file-row:hover .file-options,.file-options:focus-visible{opacity:1}
 @media(pointer:coarse){.file-options{opacity:1}}

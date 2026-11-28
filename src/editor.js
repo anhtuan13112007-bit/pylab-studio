@@ -3,14 +3,26 @@ import { Decoration, EditorView, keymap } from '@codemirror/view'
 import { EditorState } from '@codemirror/state'
 import { indentWithTab } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
-import { indentUnit, HighlightStyle, syntaxHighlighting } from '@codemirror/language'
-import { tags as t } from '@lezer/highlight'
+import { indentUnit, HighlightStyle, LanguageSupport, syntaxHighlighting } from '@codemirror/language'
+import { styleTags, tags as t } from '@lezer/highlight'
+import { lintGutter, linter } from '@codemirror/lint'
+import { checkPython } from './python-diagnostics.js'
+
+const basePython = python()
+const pythonSupport = new LanguageSupport(basePython.language.configure({props: [styleTags({
+  'ImportStatement/VariableName': t.namespace,
+  'MemberExpression/VariableName': t.special(t.variableName)
+})]}), basePython.support)
 
 const colors = HighlightStyle.define([
   {tag:[t.keyword,t.controlKeyword],color:'var(--tok-keyword)'},
   {tag:[t.string,t.special(t.string)],color:'var(--tok-string)'},
   {tag:[t.number,t.bool,t.null],color:'var(--tok-number)'},
-  {tag:[t.function(t.variableName),t.standard(t.variableName)],color:'var(--tok-function)'},
+  {tag:t.variableName,color:'var(--tok-variable)'},
+  {tag:[t.namespace,t.className,t.special(t.variableName)],color:'var(--tok-module)'},
+  {tag:t.propertyName,color:'var(--tok-property)'},
+  {tag:t.operator,color:'var(--tok-operator)'},
+  {tag:[t.function(t.variableName),t.function(t.propertyName),t.standard(t.variableName)],color:'var(--tok-function)'},
   {tag:t.comment,color:'var(--tok-comment)',fontStyle:'italic'}
 ])
 
@@ -24,7 +36,9 @@ const selectionTextColors = EditorView.decorations.compute(['selection'], state 
 export function createEditor(parent, doc, onChange, onCursor, run) {
   const extensions = [
     keymap.of(['Mod-b','Mod-Enter'].map(key=>({key,run:()=>{run();return true}}))),
-    basicSetup, python(), syntaxHighlighting(colors), selectionTextColors, keymap.of([indentWithTab]), indentUnit.of('    '),
+    basicSetup, pythonSupport, syntaxHighlighting(colors), selectionTextColors, keymap.of([indentWithTab]), indentUnit.of('    '),
+    linter(checkPython, {delay:550, autoPanel:true}), lintGutter(),
+    EditorState.phrases.of({'Diagnostics':'Lỗi và gợi ý', 'No diagnostics':'Chưa phát hiện lỗi', 'close':'Đóng'}),
     EditorState.tabSize.of(4),
     EditorView.contentAttributes.of({'aria-label':'Mã nguồn Python', spellcheck:'false', autocapitalize:'off'}),
     EditorView.updateListener.of(update => {

@@ -50,6 +50,12 @@ Kéo tay nắm có vạch chéo ở chân trình soạn thảo hoặc Terminal �
 
 Khi dùng ảnh hoặc video ở chế độ sáng và đặt **độ trong suốt của trình soạn thảo từ 50%**, chữ thường, số dòng và màu cú pháp chuyển sang tông sáng. Bóng tối mảnh quanh chữ giúp đọc mã khi video chuyển từ cảnh tối sang cảnh sáng. Bạn có thể thử trực tiếp bằng thanh trượt trong **Hình nền**.
 
+### Màu mã và gợi ý lỗi
+
+Khi gõ `import sympy as sp` rồi `x = sp.symbols("x")`, bạn sẽ thấy tên thư viện, biến, tên hàm và chuỗi có màu riêng. Sau khi bạn ngừng gõ khoảng nửa giây, Ruff kiểm tra tệp đang mở ngay trên thiết bị. Lần kiểm tra đầu tiên cần tải bộ phân tích đi kèm trang. Các lần sau dùng lại bộ phân tích trong cùng thẻ trình duyệt.
+
+Nếu viết `if x > 0` và quên dấu `:`, trình soạn thảo đánh dấu vị trí và gợi ý thêm dấu hai chấm. Nếu gõ `pritn(x)`, bảng dưới vùng mã nhắc kiểm tra tên `pritn`. Bấm vào một mục để tới vị trí cần sửa. Bảng tự cập nhật khi bạn gõ tiếp. Các lỗi phụ thuộc vào dữ liệu, như chia cho số 0, hiện trong Terminal khi chạy bài.
+
 ### Khi chạy lại một bài
 
 Lần đầu, Python khởi động và nạp các gói bài cần. Những lần tiếp theo trong cùng phiên dùng lại thư viện đã nạp. Bạn có thể sửa mã, thêm lệnh import hoặc đổi dữ liệu nhập rồi bấm **Chạy mã**. Biến của chương trình bắt đầu lại từ đầu. Hai thư mục `/home/pyodide` và `/tmp` được tạo mới cho từng lượt, kể cả khi tên tệp trùng với lượt trước. Một số trạng thái bên trong thư viện, chẳng hạn tùy chỉnh toàn cục của NumPy, có thể được giữ trong phiên.
@@ -66,6 +72,8 @@ Lần đầu, Python khởi động và nạp các gói bài cần. Những lầ
 | `Ctrl+D` trong dòng nhập Terminal | Báo kết thúc luồng nhập |
 | `Ctrl+S` hoặc `⌘+S` | Lưu trên trình duyệt và tải tệp đang mở |
 | `Ctrl+F` hoặc `⌘+F` trong vùng mã | Tìm trong tệp |
+| `Ctrl+Shift+M` hoặc `⌘+Shift+M` trong vùng mã | Mở danh sách lỗi và gợi ý |
+| `F8` trong vùng mã | Đến chỗ được đánh dấu tiếp theo |
 | `Tab` / `Shift+Tab` | Tăng / giảm thụt lề |
 | `Esc`, sau đó `Tab` | Rời trình soạn thảo bằng bàn phím |
 | `Esc` | Thoát chế độ mở rộng hoặc đóng hộp thoại |
@@ -108,7 +116,10 @@ print(binh_phuong(7))
 | `src/appearance.js`, `src/appearance-store.js`, `src/background-photo.js`, `src/background-video.js` | Xem trước và lưu ảnh, video nền cùng độ trong suốt trên thiết bị. |
 | `src/terminal.js`, `src/sandbox.js`, `public/sandbox.html` | Dựng khung cách ly, chuyển các tài nguyên công khai và trả dòng nhập qua kênh riêng cho từng lượt chạy. `public/terminal-sw.js` gỡ đăng ký bản cầu nối cũ khi trình duyệt cập nhật. |
 | `src/main.js` | Điều hướng, nút bấm, quản lý tệp, lọc mẫu, chủ đề, phím tắt và giao tiếp với Web Worker. |
-| `src/editor.js` | Cấu hình CodeMirror, chế độ Python, tô màu và theo dõi vị trí con trỏ. |
+| `src/editor.js` | Ánh xạ vai trò cú pháp sang nhóm màu CodeMirror, cấu hình thời gian chờ kiểm tra và bảng lỗi. Đổi bảng màu từng giao diện trong `src/editor-colors.css`. |
+| `src/python-lint-worker.js` | Nạp Ruff WebAssembly, chọn phiên bản Python và các quy tắc phân tích trên luồng riêng. |
+| `src/python-diagnostics.js` | Chuyển vị trí lỗi Ruff sang vị trí trong CodeMirror, chọn mức cảnh báo và viết gợi ý tiếng Việt. |
+| `vercel.json` | Cấu hình Vercel để phục vụ bản dựng trong `docs/` từ thư mục gốc của kho. |
 | `src/examples.js` | Nội dung mặc định `starter` và các bài trong Thư viện mẫu. |
 | `src/storage.js` | Đọc, ghi không gian làm việc phiên bản 1 và kiểm tra tên tệp. |
 | `src/icons.js` | Các biểu tượng Lucide được đưa vào bản dựng. |
@@ -228,7 +239,7 @@ Chỉnh mã nguồn trong thư mục dự án và thử trên máy. Sau đó:
 ```sh
 npm run build
 git status
-git add -- docs src public scripts index.html package.json package-lock.json vite.config.js README.md
+git add -- docs src public scripts index.html package.json package-lock.json vite.config.js vercel.json README.md
 git diff --cached --name-only
 git commit -m "Cap nhat bai mau Python"
 git push origin main
@@ -237,6 +248,12 @@ git push origin main
 Lệnh build cập nhật thư mục `docs/`. Commit cả mã nguồn lẫn các thay đổi trong `docs/`, sau đó đẩy lên `main`. GitHub Pages tự triển khai nội dung đã dựng. Trong **Settings → Pages**, nguồn là **Deploy from a branch → main → /docs**. Vào **Actions → pages build and deployment** để xem trạng thái. Nếu chỉ chỉnh README, bạn có thể commit và push ngay.
 
 Trước khi xuất bản, thử chạy một bài mẫu, một bài có `input()`, một lỗi cú pháp, hai tệp có `import` và một vòng lặp cần dừng. Tải lại trang để kiểm tra bài còn nguyên. Nếu web hiện giao diện nhưng không chạy Python, kiểm tra các tệp `runner.js` và `runtime/pyodide.asm.wasm` được phục vụ cùng đường dẫn với `index.html`. Giữ `base: './'` trong cấu hình Vite để web chạy dưới đường dẫn tên kho.
+
+### Xuất bản cùng bản dựng lên Vercel
+
+Trong Vercel, chọn **Add New → Project**, kết nối GitHub và nhập kho `anhtuan13112007-bit/pylab-studio`. Giữ thư mục gốc của dự án là `.` rồi chọn **Deploy**. Cấu hình `vercel.json` dùng các tệp đã dựng sẵn trong `docs/` và bỏ qua bước cài gói, biên dịch trên Vercel. Sau khi liên kết kho với dự án Vercel, các lần đẩy lên nhánh production `main` sẽ cập nhật website. Bài làm được lưu riêng theo địa chỉ web. Để chuyển bài giữa local, GitHub Pages và Vercel, hãy xuất rồi nhập tệp `.py`.
+
+Khi thay màu hoặc quy tắc bắt lỗi, thử đoạn SymPy ở trên ở cả giao diện sáng lẫn tối. Xóa dấu hai chấm sau một câu `if`, sửa lại rồi thử một tên chưa khai báo. Kiểm tra các dấu lỗi xuất hiện và biến mất đúng dòng trên cả bản local lẫn bản đã triển khai.
 
 ## 8. Những trang đã tham khảo
 
