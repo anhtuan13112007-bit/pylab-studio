@@ -6,6 +6,7 @@ import { highlightTree } from '@lezer/highlight'
 import { colors, pythonSupport } from '../src/editor.js'
 import { starter, examples } from '../src/examples.js'
 import { hint, lintOptions } from '../src/python-lint-rules.js'
+import { readWorkspace, writeWorkspace, moveFile, filesIn } from '../src/storage.js'
 
 initSync({ module: readFileSync(new URL('../node_modules/@astral-sh/ruff-wasm-web/ruff_wasm_bg.wasm', import.meta.url)) })
 const checker = new Workspace(lintOptions, PositionEncoding.Utf16)
@@ -37,6 +38,8 @@ for (const {name, code} of [starter, ...examples, {name:'Các vai trò cú pháp
 }
 
 const cases = [
+  ['d = {"diem": 7, "diem": 9}', /khóa xuất hiện nhiều lần/],
+  ['if (False, False):\n    pass', /điều kiện if luôn đúng/],
   ['np.array([1])', /import numpy as np/],
   ['sp.symbols("x")', /import sympy as sp/],
   ['pd.Series([1])', /import pandas as pd/],
@@ -66,4 +69,32 @@ for (const [source, expected] of cases) {
 
 test('Tôn trọng tên do người học định nghĩa và import cục bộ', () => {
   assert.deepEqual(checker.check('from bai_tap import tinh\npritn = tinh\nprint(pritn(1))'), [])
+})
+
+test('Giữ bài cũ, thứ tự, thư mục và tệp đang mở sau khi lưu lại', t => {
+  const files = ['a','b','c'].map(id => ({id,name:id+'.py',code:'print(42)',stdin:'7'}))
+  const memory = new Map([['pylab.workspace.v1', JSON.stringify({version:1,active:'b',files})]])
+  const original = Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:key => memory.get(key), setItem:(key,value) => memory.set(key,value)
+  }})
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis,'localStorage',original)
+    else delete globalThis.localStorage
+  })
+  const ws = readWorkspace()
+  assert.deepEqual(ws.folders, [])
+  const [a,b,c] = ws.files
+  ws.folders.push({id:'math',name:'Toán'})
+  moveFile(ws,b,'math')
+  moveFile(ws,c,'math',b)
+  assert.deepEqual(filesIn(ws,'math'),[c,b])
+  moveFile(ws,b,null,a)
+  assert.deepEqual(filesIn(ws,null),[b,a])
+  c.name = a.name
+  assert.throws(() => moveFile(ws,c,null),/cùng tên/)
+  assert.equal(c.folderId,'math')
+  assert.equal(writeWorkspace(ws),true)
+  assert.deepEqual(readWorkspace(),ws)
+  assert.equal(ws.active,b.id)
 })

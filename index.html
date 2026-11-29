@@ -22,7 +22,10 @@
       <button data-route="library" class="nav-item"><i data-i="library-big"></i>Thư viện mẫu</button>
     </nav>
     <section class="file-section">
-      <div class="side-label"><span class="section-label">Tệp của bạn</span><button id="new-file" class="icon small" title="Tạo tệp Python" aria-label="Tạo tệp Python"><i data-i="plus"></i></button></div>
+      <div class="side-label"><span class="section-label">Tệp của bạn</span><div class="tools">
+        <button id="new-folder" class="icon small" title="Tạo thư mục" aria-label="Tạo thư mục"><i data-i="folder-plus"></i></button>
+        <button id="new-file" class="icon small" title="Tạo tệp Python" aria-label="Tạo tệp Python"><i data-i="plus"></i></button>
+      </div></div>
       <div id="file-list"></div>
       <button id="import" class="quiet"><i data-i="upload"></i> Nhập tệp .py</button>
       <input type="file" accept=".py,text/x-python" id="file-input" hidden>
@@ -49,10 +52,15 @@
           <div class="panels">
             <section class="pane editor-pane" aria-label="Trình soạn mã Python">
               <div class="pane-head"><div class="tab-title"><span class="py-mark" aria-hidden="true">Py</span><b id="filename">main.py</b></div>
-                <div class="tools"><button id="download" class="icon" title="Tải tệp .py" aria-label="Tải tệp .py"><i data-i="download"></i></button><button class="icon" id="focus" title="Mở rộng bàn làm việc" aria-label="Mở rộng bàn làm việc"><i data-i="maximize-2"></i></button></div>
+                <div class="tools"><button id="capture" class="icon" aria-haspopup="dialog" title="Chụp mã Python" aria-label="Chụp mã Python"><i data-i="camera"></i></button><button id="download" class="icon" title="Tải tệp .py" aria-label="Tải tệp .py"><i data-i="download"></i></button><button class="icon" id="focus" title="Mở rộng bàn làm việc" aria-label="Mở rộng bàn làm việc"><i data-i="maximize-2"></i></button></div>
               </div>
               <div id="editor"></div>
-              <div class="editor-foot"><span><i data-i="code-2"></i> Python 3</span><span id="cursor">Dòng 1, cột 1</span><button class="size-grip" type="button" data-pane="editor" aria-label="Kích thước trình soạn thảo" aria-haspopup="dialog" title="Kéo để đổi kích thước trình soạn thảo hoặc bấm để chỉnh"></button></div>
+              <div class="editor-foot"><span class="language-label"><i data-i="code-2"></i> Python 3</span>
+                <div class="zoom-tools" role="group" aria-label="Cỡ chữ mã Python">
+                  <button class="icon small" id="zoom-out" title="Thu nhỏ mã" aria-label="Thu nhỏ mã"><i data-i="zoom-out"></i></button>
+                  <button id="zoom-reset" aria-label="Khôi phục cỡ chữ 100%" title="Khôi phục cỡ chữ 100%">100%</button>
+                  <button class="icon small" id="zoom-in" title="Phóng to mã" aria-label="Phóng to mã"><i data-i="zoom-in"></i></button>
+                </div><span id="cursor">Dòng 1, cột 1</span><button class="size-grip" type="button" data-pane="editor" aria-label="Kích thước trình soạn thảo" aria-haspopup="dialog" title="Kéo để đổi kích thước trình soạn thảo hoặc bấm để chỉnh"></button></div>
             </section>
             <section class="pane terminal-pane" aria-label="Kết quả và dữ liệu nhập">
               <div class="term-head"><div class="tab-buttons" role="tablist" aria-label="Bảng chạy">
@@ -72,7 +80,7 @@
       </section>
     </main>
   </div>
-  <dialog id="modal"><form method="dialog" class="dialog-box"><div class="dialog-head"><h2 id="modal-title"></h2><button class="icon" value="cancel" aria-label="Đóng" formnovalidate><i data-i="x"></i></button></div><div id="modal-body"></div><div class="dialog-actions" id="modal-actions"></div></form></dialog>
+  <dialog id="modal"><form method="dialog" class="dialog-box"><div class="dialog-head"><h2 id="modal-title"></h2><button class="icon" type="button" id="modal-close" aria-label="Đóng"><i data-i="x"></i></button></div><div id="modal-body"></div><div class="dialog-actions" id="modal-actions"></div></form></dialog>
   <dialog id="size-dialog" aria-labelledby="size-title"><form method="dialog" class="dialog-box">
     <div class="dialog-head"><h2 id="size-title">Kích thước khung</h2><button class="icon" aria-label="Đóng"><i data-i="x"></i></button></div>
     <div class="size-fields">

@@ -36,7 +36,16 @@ import icon31 from 'lucide/icons/clock-3.svg?raw'
 import icon32 from 'lucide/icons/ellipsis.svg?raw'
 import icon33 from 'lucide/icons/check-check.svg?raw'
 
+import folderPlus from 'lucide/icons/folder-plus.svg?raw'
+import folder from 'lucide/icons/folder.svg?raw'
+import folderOpen from 'lucide/icons/folder-open.svg?raw'
+import camera from 'lucide/icons/camera.svg?raw'
+import zoomIn from 'lucide/icons/zoom-in.svg?raw'
+import zoomOut from 'lucide/icons/zoom-out.svg?raw'
+
 const images = {
+  'folder-plus': folderPlus, folder, 'folder-open': folderOpen, camera,
+  'zoom-in': zoomIn, 'zoom-out': zoomOut,
   'square-code': icon0,
   'library-big': icon1,
   'plus': icon2,

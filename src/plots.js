@@ -38,6 +38,7 @@ export function displayPlot(data, output, panel) {
     button.onclick = () => { selected = plot; updatePreview(plot); dialog.showModal() }
   }
   const previous = plot.url
+  plot.png = data.png
   plot.url = URL.createObjectURL(data.png)
   plot.label = data.title || 'Đồ thị ' + data.number
   plot.description.textContent = plot.label
@@ -47,6 +48,18 @@ export function displayPlot(data, output, panel) {
   plot.image.src = plot.url
   if (selected === plot) updatePreview(plot)
   if (previous) URL.revokeObjectURL(previous)
+}
+
+// The capture library can embed the original PNG without fetching a blob URL.
+export async function capturePlot(url) {
+  const plot = [...plots.values()].find(item => item.url === url)
+  if (!plot) return false
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(plot.png)
+  })
 }
 
 export function clearPlots() {

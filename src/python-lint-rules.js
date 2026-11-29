@@ -1,6 +1,6 @@
 export const lintOptions = {
   'target-version': 'py312',
-  lint: { select: ['F821', 'F823', 'F631', 'F632', 'F701', 'F702', 'F706'] }
+  lint: { select: ['F821', 'F823', 'F601', 'F631', 'F632', 'F634', 'F701', 'F702', 'F706'] }
 }
 
 const commonImports = new Map(Object.entries({
@@ -41,6 +41,8 @@ export function hint({code,message,start_location}, line) {
     }
     case 'F823': return 'Biến cục bộ “'+name+'” được dùng trước khi gán. Kiểm tra thứ tự các dòng trong hàm.'
     case 'F631': return 'assert đang kiểm tra một tuple luôn có giá trị đúng. Tách điều kiện và thông báo bằng dấu phẩy.'
+    case 'F601': return 'Từ điển có khóa xuất hiện nhiều lần. Python giữ giá trị cuối cùng của khóa đó. Kiểm tra lại tên các khóa.'
+    case 'F634': return 'Dấu phẩy tạo một tuple có phần tử nên điều kiện if luôn đúng. Nếu cần kết hợp hai điều kiện, hãy dùng and hoặc or.'
     case 'F632': return 'Để so sánh giá trị này, dùng == hoặc != thay cho is hoặc is not.'
     case 'F701': case 'F702': return 'Đặt '+name+' bên trong vòng lặp for hoặc while.'
     case 'F706': return 'Đặt return bên trong một hàm def, hoặc dùng print() để hiện kết quả ở đây.'

@@ -4,7 +4,9 @@ import { displayPlot, clearPlots } from './plots.js'
 import './editor-colors.css'
 import { createEditor } from './editor.js'
 import { starter, examples } from './examples.js'
-import { readWorkspace, writeWorkspace, validName, availableName } from './storage.js'
+import { readWorkspace, writeWorkspace, validName, availableName, filesIn, moveFile } from './storage.js'
+import { renderFileTree } from './file-tree.js'
+import { setupEditorZoom, capturePanes } from './editor-tools.js'
 import { icon, renderIcons } from './icons.js'
 import { setupAppearance } from './appearance.js'
 import { setupPaneSizing } from './pane-sizing.js'
@@ -35,6 +37,7 @@ const editor = createEditor($('editor'), current().code, code => {
 }, (line,col) => { $('cursor').textContent = 'Dòng '+line+', cột '+col }, runOrStop)
 setupAppearance(notify)
 setupPaneSizing()
+setupEditorZoom(editor)
 
 function notify(message) {
   clearTimeout(toastTimer); $('toast').textContent=message; $('toast').hidden=false
@@ -154,19 +157,18 @@ all('[data-route]').forEach(btn=>{btn.onclick=()=>navigate(btn.dataset.route)})
 window.addEventListener('hashchange',route)
 function showFiles() {
   $('input-mode').value=current().inputMode || (current().stdin ? 'batch':'terminal')
-  const list=$('file-list');list.replaceChildren()
-  for(const file of workspace.files) {
-    const row=elem('div','file-row')
-    const btn=elem('button','file-link'+(file.id===workspace.active?' active':''))
-    btn.title=file.name;btn.append(icon('file-code-2'),elem('span','',file.name));btn.onclick=()=>openFile(file)
-    if(file.id===workspace.active)btn.setAttribute('aria-current','true')
-    const options=elem('button','icon small file-options');options.append(icon('ellipsis'));options.title='Quản lý '+file.name
-    options.setAttribute('aria-label',options.title); options.onclick=()=>fileOptions(file)
-    row.append(btn,options);list.append(row)
-  }
+  renderFileTree($('file-list'), workspace, {openFile, fileOptions, folderOptions, move, toggleFolder(folder) {
+    folder.collapsed = !folder.collapsed
+    showFiles(); persist()
+  }})
   $('filename').textContent=current().name
 }
+function revealFolder(id) {
+  const folder = workspace.folders.find(folder => folder.id === id)
+  if (folder) folder.collapsed = false
+}
 function openFile(file) {
+  revealFolder(file.folderId)
   if(current().id!==file.id) {
     if(task)stop()
     discardPythonSession()
@@ -175,17 +177,20 @@ function openFile(file) {
   }
   showFiles(); navigate('studio');closeMenu()
 }
-function addFile(name,code='',stdin='',source=null) {
-  const file={id:crypto.randomUUID(),name:availableName(name,workspace.files),code,stdin,source}
+function addFile(name,code='',stdin='',source=null,folderId=current().folderId ?? null) {
+  const file={id:crypto.randomUUID(),name:availableName(name,filesIn(workspace,folderId)),code,stdin,source,folderId}
   workspace.files.push(file);openFile(file)
   return file
 }
 const modal=$('modal'), form=modal.querySelector('form')
 modal.setAttribute('aria-labelledby','modal-title')
 let onSubmit=null
+$('modal-close').onclick = () => modal.close()
+form.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && (event.isComposing || event.keyCode === 229)) event.preventDefault()
+})
 form.addEventListener('submit',event=>{
   const action=event.submitter?.value ?? 'ok'
-  if(action==='cancel')return
   event.preventDefault()
   if(onSubmit)onSubmit(action)
 })
@@ -195,29 +200,101 @@ function dialog(title,content,actions,handler) {
   $('modal-title').textContent=title;$('modal-body').replaceChildren(content)
   const buttons=actions.map(([value,label,kind])=>{
     const b=elem('button',kind,label); b.type='submit';b.value=value
-    if(value==='cancel')b.formNoValidate=true
+    if(value==='cancel'){b.type='button';b.onclick=()=>modal.close()}
     return b
   })
   $('modal-actions').replaceChildren(...buttons);onSubmit=handler
   modal.showModal()
-  const first=content.querySelector('input');if(first){first.focus();first.select()}
+  const first=content.querySelector('input, select');if(first){first.focus();if(first.type==='text')first.select()}
 }
-function nameDialog(file) {
+function folderSelect(folderId) {
+  const select = elem('select')
+  select.add(new Option('Ngoài thư mục', ''))
+  for (const folder of workspace.folders) select.add(new Option(folder.name, folder.id))
+  select.value = folderId || ''
+  return select
+}
+function nameDialog(file, folderId = (file || current()).folderId ?? null) {
+  const body = elem('div','workspace-fields')
   const label=elem('label','', 'Tên tệp Python')
-  const input=elem('input');input.value=file?.name||availableName('bai_tap.py',workspace.files)
+  const input=elem('input');input.value=file?.name||availableName('bai_tap.py',filesIn(workspace,folderId))
   input.required=true;input.maxLength=79;input.autocomplete='off';label.append(input)
+  body.append(label)
+  const destination = folderSelect(folderId)
+  if (!file && workspace.folders.length) {
+    const choose = elem('label','','Lưu trong')
+    choose.append(destination);body.append(choose)
+    destination.onchange = () => input.setCustomValidity('')
+  }
   input.oninput=()=>input.setCustomValidity('')
-  dialog(file?'Đổi tên tệp':'Tạo tệp mới',label,[['cancel','Hủy','secondary'],['ok',file?'Đổi tên':'Tạo tệp','primary']],()=>{
+  dialog(file?'Đổi tên tệp':'Tạo tệp mới',body,[['cancel','Hủy','secondary'],['ok',file?'Đổi tên':'Tạo tệp','primary']],()=>{
     const name=validName(input.value)
-    if(!name || workspace.files.some(f=>f.id!==file?.id&&f.name.toLowerCase()===name.toLowerCase())) {
-      input.setCustomValidity(name?'Tên này đã được sử dụng.':'Hãy nhập tên tệp hợp lệ, ví dụ bai_tap.py.');input.reportValidity();return
+    const target = destination.value || null
+    if(!name || filesIn(workspace,target).some(f=>f.id!==file?.id&&f.name.toLowerCase()===name.toLowerCase())) {
+      input.setCustomValidity(name?'Thư mục này đã có tệp cùng tên.':'Hãy nhập tên tệp hợp lệ, ví dụ bai_tap.py.');input.reportValidity();return
     }
     modal.close()
-    if(file){if(task)stop();discardPythonSession();file.name=name;showFiles();persist()} else {addFile(name);editor.focus()}
+    if(file){if(task)stop();discardPythonSession();file.name=name;showFiles();persist()} else {addFile(name,'','',null,target);editor.focus()}
+  })
+}
+function folderDialog(folder = null) {
+  const label = elem('label','','Tên thư mục')
+  const input = elem('input')
+  input.required = true; input.maxLength = 76; input.value = folder?.name || ''
+  input.placeholder = 'Ví dụ: Bài tập tuần 1'
+  input.oninput = () => input.setCustomValidity('')
+  label.append(input)
+  dialog(folder ? 'Đổi tên thư mục' : 'Tạo thư mục', label,
+    [['cancel','Hủy','secondary'],['ok',folder ? 'Đổi tên' : 'Tạo thư mục','primary']], () => {
+    const name = input.value.trim()
+    if (!name || /[\\/]/.test(name) || ['.','..'].includes(name) || workspace.folders.some(other => other !== folder && other.name.toLowerCase() === name.toLowerCase())) {
+      input.setCustomValidity('Hãy nhập tên thư mục riêng, không chứa dấu gạch chéo.')
+      input.reportValidity(); return
+    }
+    if (folder) folder.name = name
+    else workspace.folders.push({id:crypto.randomUUID(), name, collapsed:false})
+    modal.close(); showFiles(); persist()
+  })
+}
+function folderOptions(folder) {
+  const buttons = [['create','Tạo tệp tại đây','primary'],['rename','Đổi tên','secondary']]
+  if (!filesIn(workspace, folder.id).length) buttons.push(['remove','Xóa thư mục trống','secondary'])
+  dialog(folder.name, elem('p','','Quản lý thư mục làm việc.'),buttons,action => {
+    if (action === 'create') {nameDialog(null, folder.id); return}
+    if (action === 'rename') {folderDialog(folder); return}
+    workspace.folders = workspace.folders.filter(other => other !== folder)
+    modal.close(); showFiles(); persist()
+  })
+}
+function move(file, folderId, anchor, after, onError = notify) {
+  try { moveFile(workspace, file, folderId, anchor, after) }
+  catch (error) {onError(error.message); return false}
+  revealFolder(folderId); showFiles(); persist()
+  return true
+}
+function moveDialog(file) {
+  const body = elem('div','workspace-fields')
+  const target = folderSelect(file.folderId)
+  const position = elem('select')
+  function listPositions() {
+    position.replaceChildren(new Option('Cuối danh sách',''))
+    for (const other of filesIn(workspace,target.value || null)) {
+      if (other !== file) position.add(new Option('Trước ' + other.name, other.id))
+    }
+  }
+  listPositions(); target.onchange = listPositions
+  for (const [title, select] of [['Thư mục đích',target],['Vị trí',position]]) {
+    const label = elem('label','',title); label.append(select); body.append(label)
+  }
+  const error = elem('p','move-error'); error.setAttribute('role','alert'); body.append(error)
+  dialog('Di chuyển ' + file.name,body,[['cancel','Hủy','secondary'],['ok','Di chuyển','primary']],() => {
+    const anchor = workspace.files.find(other => other.id === position.value)
+    if (move(file,target.value || null,anchor,false,message => {error.textContent = message})) modal.close()
   })
 }
 function fileOptions(file) {
-  dialog(file.name,elem('p','','Chọn thao tác cho tệp này.'),[['rename','Đổi tên','secondary'],['remove','Xóa tệp','secondary']],action=>{
+  dialog(file.name,elem('p','','Chọn thao tác cho tệp này.'),[['move','Di chuyển','primary'],['rename','Đổi tên','secondary'],['remove','Xóa tệp','secondary']],action=>{
+    if(action==='move'){moveDialog(file);return}
     if(action==='rename'){nameDialog(file);return}
     dialog('Xóa '+file.name+'?',elem('p','','Tệp này sẽ được xóa khỏi không gian trên thiết bị. Bạn có thể tải một bản .py trước khi xóa.'),[['cancel','Giữ tệp','secondary'],['ok','Xóa tệp','primary']],()=>{
       modal.close()
@@ -232,6 +309,7 @@ function fileOptions(file) {
   })
 }
 $('new-file').onclick=()=>nameDialog(null)
+$('new-folder').onclick=()=>folderDialog()
 $('import').onclick=()=>$('file-input').click()
 $('file-input').onchange=async event=>{
   const file=event.target.files[0];event.target.value=''
@@ -240,12 +318,45 @@ $('file-input').onchange=async event=>{
   try { addFile(validName(file.name)||'nhap_tep.py',(await file.text()).replace(/^\uFEFF/,''));notify('Đã nhập tệp Python.') }
   catch { notify('Chưa đọc được tệp. Hãy thử chọn lại.') }
 }
+function downloadBlob(blob, filename) {
+  const url=URL.createObjectURL(blob)
+  const link=elem('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
 function download() {
-  const url=URL.createObjectURL(new Blob([current().code],{type:'text/x-python;charset=utf-8'}))
-  const link=elem('a');link.href=url;link.download=current().name;document.body.append(link);link.click();link.remove()
-  setTimeout(()=>URL.revokeObjectURL(url),2000)
+  downloadBlob(new Blob([current().code],{type:'text/x-python;charset=utf-8'}),current().name)
 }
 $('download').onclick=download
+$('capture').onclick = () => {
+  const body = elem('div','workspace-fields')
+  const choice = elem('label','permission-choice')
+  const withTerminal = elem('input'); withTerminal.type = 'checkbox'
+  choice.append(withTerminal, document.createTextNode('Chụp kèm Terminal'))
+  const note = elem('p','','Ảnh PNG ghi lại phần mã đang hiển thị trong khung.')
+  note.setAttribute('role','status'); body.append(choice,note)
+  let busy = false
+  dialog('Chụp mã Python',body,[['cancel','Hủy','secondary'],['ok','Tải ảnh PNG','primary']],async () => {
+    if (busy) return
+    busy = true
+    const include = withTerminal.checked
+    const entry = current()
+    const restoreInput = include && !$('in-panel').hidden
+    if (restoreInput) tab(false)
+    note.textContent = 'Đang tạo ảnh…'
+    try {
+      const blob = await capturePanes(include)
+      if (body.isConnected && modal.open && entry === current()) {
+        downloadBlob(blob,entry.name.slice(0,-3) + (include ? '-terminal.png' : '.png'))
+        modal.close()
+      }
+    } catch {
+      note.textContent = 'Chưa tạo được ảnh PNG. Hãy thử lại hoặc giảm kích thước khung.'
+    } finally {
+      if (restoreInput && body.isConnected && entry === current()) tab(true)
+      busy = false
+    }
+  })
+}
 function openExample(sample) {
   const saved=workspace.files.find(f=>f.source===sample.id)
   if(saved){openFile(saved);notify('Đã mở bản đang lưu của bạn.')}
@@ -368,7 +479,8 @@ $('packages').onclick=()=>{
   }
   body.append(elem('p','','Mỗi lần chạy và xuất notebook chỉ dùng '+entry.name+' cùng các tệp bạn chọn dưới đây.'))
   for(const file of workspace.files.filter(file=>file.id!==entry.id)) {
-    choices.push([file.id,toggle(file.name,access.sharedIds.includes(file.id))])
+    const folder = workspace.folders.find(folder => folder.id === file.folderId)
+    choices.push([file.id,toggle(folder ? folder.name + ' / ' + file.name : file.name,access.sharedIds.includes(file.id))])
   }
   const online=toggle('Cho phép bài này tải gói qua Internet trong phiên này',access.online)
   body.append(elem('p','','Mặc định dùng gói đi kèm. Khi bật mạng, mã và thư viện trong bài có thể kết nối tới PyPI và kho tệp PyPI. AT Python tải các gói Pyodide đã khóa từ jsDelivr.'))
@@ -380,6 +492,11 @@ $('packages').onclick=()=>{
   dialog('Gói và tệp của '+entry.name,body,[['export','Xuất notebook','secondary'],['ok','Lưu','primary']],async action=>{
     try {checkPackages(input.value)} catch(error){input.setCustomValidity(error.message);input.reportValidity();return}
     const sharedIds=choices.filter(([,box])=>box.checked).map(([id])=>id)
+    try {filesForRun(workspace.files,entry,sharedIds)} catch(error){
+      input.setCustomValidity(error.message);input.reportValidity()
+      for (const [,box] of choices) box.onchange = () => input.setCustomValidity('')
+      return
+    }
     if(action==='export'){
       try {const {exportNotebook}=await import('./notebook.js');await exportNotebook(filesForRun(workspace.files,entry,sharedIds),entry,input.value);notify('Đã xuất notebook với các tệp đã chọn.')}
       catch(error){notify(error.message)}
@@ -402,7 +519,9 @@ $('help').onclick=()=>{
     ['Chạy chương trình','Dùng Ctrl+B hoặc Ctrl+Enter để chạy hoặc dừng (⌘ trên Mac). Ctrl+S tải tệp .py.'],
     ['Kích thước hai khung','Kéo góc có vạch chéo dưới mỗi khung, hoặc bấm vào góc đó để chỉnh chiều rộng và chiều cao. Khi hai khung nằm cạnh nhau, chúng chia sẻ chiều rộng. Chọn Mặc định trong hộp kích thước để đặt lại.'],
     ['Nhập dữ liệu','Khi input() chờ, gõ trong Terminal rồi nhấn Enter. Ctrl+D hoặc EOF kết thúc đầu vào. Trong thẻ Đầu vào có thể chọn dùng các dòng soạn sẵn.'],
-    ['Làm việc với nhiều tệp','Dấu + tạo tệp mới. Trong tệp chính, chọn mô-đun cần dùng ở Gói và tệp rồi dùng import. Nút ⋯ bên cạnh tệp cho phép đổi tên và xóa.'],
+    ['Tệp và thư mục','Dấu + mở ô đặt tên tệp. Nhấn Enter để tạo. Biểu tượng thư mục có dấu + tạo thư mục. Kéo tệp lên hoặc xuống, thả vào tên thư mục hoặc vào Ngoài thư mục. Bạn cũng có thể chọn ⋯ → Di chuyển để chọn thư mục và vị trí.'],
+    ['Dùng mô-đun','Trong Gói và tệp, đánh dấu các mô-đun cần import. Mỗi mô-đun được chọn cần có tên tệp riêng cho lần chạy.'],
+    ['Cỡ chữ và ảnh chụp','Dùng hai nút kính lúp dưới khung mã để đổi cỡ chữ. Bấm vào phần trăm để về 100%. Nút máy ảnh phía trên chụp phần mã đang thấy, với tùy chọn chụp kèm Terminal.'],
     ['Giữ bài làm','Web tự lưu theo trình duyệt. Bấm biểu tượng tải xuống hoặc Ctrl + S để lấy tệp .py. Xóa dữ liệu trình duyệt cũng xóa bài đã lưu.'],
     ['Di chuyển bằng bàn phím','Trong vùng mã, Tab thụt lề. Bấm Esc rồi Tab để chuyển đến điều khiển kế tiếp.']
   ])list.append(elem('dt','',title),elem('dd','',text))

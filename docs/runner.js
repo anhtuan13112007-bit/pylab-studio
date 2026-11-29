@@ -182,7 +182,19 @@ except BaseException as _exc:
         print("Mở Gói và tệp để chọn tên gói trên PyPI hoặc xuất notebook chạy bằng CPython.", file=sys.stderr)
     elif isinstance(_exc, AttributeError):
         print("Kiểm tra tên hàm hoặc thuộc tính sau dấu chấm, kể cả chữ hoa và chữ thường.", file=sys.stderr)
-    if isinstance(_exc, EOFError):
+    elif isinstance(_exc, IndexError):
+        print("Gợi ý: Kiểm tra chỉ số và độ dài dãy bằng len(). Với dãy có n phần tử, chỉ số từ đầu chạy từ 0 đến n - 1.", file=sys.stderr)
+    elif isinstance(_exc, KeyError):
+        print("Gợi ý: Kiểm tra khóa có trong từ điển bằng 'key in d'. Nếu cần giá trị mặc định, dùng d.get(key, mac_dinh).", file=sys.stderr)
+    elif isinstance(_exc, ZeroDivisionError):
+        print("Gợi ý: Kiểm tra số chia trước phép /, // hoặc %. Xử lý riêng trường hợp số chia bằng 0.", file=sys.stderr)
+    elif isinstance(_exc, ValueError) and str(_exc).startswith(("invalid literal for int()", "could not convert string to float")):
+        print("Gợi ý: Kiểm tra chuỗi trước khi đổi sang số. int('12') nhận chuỗi số nguyên. Với số thập phân, thử float('3.5').", file=sys.stderr)
+    elif isinstance(_exc, TypeError) and ("can only concatenate str" in str(_exc) or ("unsupported operand type" in str(_exc) and "'str'" in str(_exc))):
+        print("Gợi ý: input() trả về chuỗi. Nếu cần tính toán, đổi dữ liệu số bằng int() hoặc float(). Nếu cần ghép chữ, dùng str() hoặc f-string.", file=sys.stderr)
+    elif isinstance(_exc, TypeError) and "object is not callable" in str(_exc):
+        print("Gợi ý: Kiểm tra tên trước dấu (). Dùng [] để lấy phần tử của dãy. Nếu đã gán một giá trị cho tên hàm như sum, hãy đổi tên biến đó.", file=sys.stderr)
+    elif isinstance(_exc, EOFError):
         print("Đã kết thúc luồng nhập. Bạn có thể chạy lại hoặc bổ sung dữ liệu ở thẻ Đầu vào.", file=sys.stderr)
 sys.stdout.flush()
 sys.stderr.flush()

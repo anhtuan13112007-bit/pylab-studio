@@ -34,7 +34,9 @@ Mở địa chỉ máy chủ in ra, mặc định là `http://127.0.0.1:4173`. M
 | Khu vực | Bạn có thể làm gì |
 | --- | --- |
 | Thanh trên | Bấm mũi tên **⌃** ở góc phải để thu thanh có nút **Hình nền** lên trên. Bấm mũi tên **⌄** ở mép trên để mở lại. Nút dùng được bằng chuột, cảm ứng hoặc phím Tab rồi Enter. Trình duyệt nhớ lựa chọn sau khi tải lại, riêng cho từng địa chỉ web. |
-| Thanh bên | Mũi tên trên thanh trên cùng thu hoặc mở thanh AT Python. Chuyển giữa trình soạn thảo và thư viện. Dấu `+` tạo tệp. Nút `⋯` đổi tên hoặc xóa tệp sau khi xác nhận. Nhập mã UTF-8 từ tệp `.py` tối đa 1 MB. Tệp nhập trùng tên nhận hậu tố. |
+| Thanh bên | Dấu `+` mở ô tên tệp. Nhấn **Enter** để tạo. Biểu tượng thư mục có dấu `+` tạo thư mục làm việc. Kéo tệp tới vị trí mới hoặc mở **⋯ → Di chuyển**. Có thể đổi tên, xóa tệp và nhập tệp UTF-8 `.py` tối đa 1 MB. |
+| Cỡ chữ mã | Dùng hai nút kính lúp ở chân khung mã để chỉnh từ 70% đến 200%. Bấm số phần trăm để về 100%. Trình duyệt nhớ mức đã chọn. |
+| Chụp mã Python | Cuộn đến đoạn muốn chụp, bấm biểu tượng máy ảnh ở đầu khung mã, chọn **Chụp kèm Terminal** nếu cần rồi bấm **Tải ảnh PNG**. Ảnh lấy phần đang hiển thị, gồm màu cú pháp và số dòng. |
 | Trình soạn thảo | Tô màu cú pháp, đánh số dòng, thụt lề 4 dấu cách, đánh dấu cặp ngoặc, gấp khối, tìm trong mã và hoàn tác. Thanh dưới hiển thị vị trí con trỏ. |
 | Bàn làm việc | Lần chạy đầu của bài khởi động Python. Khi sửa và chạy lại cùng bài, trang dùng lại Python và những thư viện đã nạp. Nút Dừng kết thúc cả bộ chạy, kể cả khi mã lặp vô hạn. |
 | Terminal | Xem lệnh chạy, kết quả, lỗi và thời gian thực thi sau khi nạp Python. Traceback hiển thị tên tệp và số dòng. Nút thùng rác xóa phần hiển thị. Đầu ra giới hạn 65.536 ký tự để bảo vệ độ phản hồi. |
@@ -52,6 +54,12 @@ Kéo tay nắm có vạch chéo ở chân trình soạn thảo hoặc Terminal �
 
 Khi dùng ảnh hoặc video ở chế độ sáng và đặt **độ trong suốt của trình soạn thảo từ 50%**, chữ thường, số dòng và màu cú pháp chuyển sang tông sáng. Bóng tối mảnh quanh chữ giúp đọc mã khi video chuyển từ cảnh tối sang cảnh sáng. Bạn có thể thử trực tiếp bằng thanh trượt trong **Hình nền**.
 
+### Sắp xếp bài theo thư mục
+
+Bài đã lưu từ bản cũ xuất hiện ở **Ngoài thư mục** sau khi tạo thư mục đầu tiên. Để tạo bài ngay trong một thư mục, dùng nút **⋯** cạnh tên thư mục và chọn **Tạo tệp tại đây**. Khi dùng dấu `+` trên thanh bên, bạn có thể chọn thư mục ở ô **Lưu trong**. Tệp nhập từ máy được đưa vào thư mục của tệp đang mở.
+
+Kéo tệp tới nửa trên hoặc nửa dưới của một hàng để đặt trước hoặc sau tệp đó. Thả lên tên thư mục để đặt ở cuối thư mục, kể cả khi thư mục đang thu gọn. Thả lên **Ngoài thư mục** để đưa tệp ra ngoài. Trên màn hình cảm ứng hoặc khi dùng bàn phím, mở **⋯ → Di chuyển**, chọn thư mục đích và vị trí. Tên tệp có thể giống nhau ở hai thư mục khác nhau. Khi chạy hoặc xuất notebook, hãy chọn các mô-đun có tên riêng trong **Gói và tệp**.
+
 ### Màu mã và gợi ý lỗi
 
 Khi gõ `import sympy as sp` rồi `x = sp.symbols("x")`, bạn sẽ thấy tên thư viện, biến, tên hàm và chuỗi có màu riêng. Sau khi bạn ngừng gõ khoảng nửa giây, Ruff kiểm tra tệp đang mở ngay trên thiết bị. Lần kiểm tra đầu tiên cần tải bộ phân tích đi kèm trang. Các lần sau dùng lại bộ phân tích trong cùng thẻ trình duyệt.
@@ -59,6 +67,8 @@ Khi gõ `import sympy as sp` rồi `x = sp.symbols("x")`, bạn sẽ thấy tên
 Ngoặc, dấu phân cách, ký tự thoát, decorator, chú thích kiểu và phần định dạng của f-string cũng có màu theo giao diện. Nếu gõ `np.array([1])` trước khi khai báo `np`, bảng gợi ý `import numpy as np`. Thử `pritn(1)`, `improt math`, `if True` thiếu dấu hai chấm, hoặc `[1 2]` thiếu dấu phẩy để xem từng gợi ý. Bấm một mục để tới dòng cần sửa. Bảng tự cập nhật khi bạn gõ tiếp.
 
 Khi chạy, Terminal hiện traceback cho lỗi phụ thuộc vào thư viện hoặc dữ liệu thực tế. Ví dụ, `import numppy` có thể nhận gợi ý `numpy`. Một tên mới hợp lệ hoặc một phép tính cho ra kết quả khác ý định vẫn cần người viết kiểm tra bằng dữ liệu mẫu. Chạy `npm run test:editor` để rà các đoạn mã mẫu, màu cú pháp và gợi ý tiếng Việt sau mỗi lần sửa.
+
+Ruff cũng nhắc khi từ điển lặp khóa, như `{"điểm": 7, "điểm": 9}`, hoặc khi dấu phẩy trong `if (a, b):` khiến điều kiện luôn đúng. Khi chạy, Terminal giữ traceback và bổ sung gợi ý cho chỉ số ngoài phạm vi, khóa không tồn tại, chia cho 0, chuỗi không đổi được sang số, phép toán giữa chuỗi và số, hoặc dùng dấu `()` với giá trị không gọi được. Ví dụ, nếu `tuoi = input()` rồi `print(tuoi + 1)` báo lỗi, dùng `int(tuoi)` khi dữ liệu nhập là số nguyên. [Ngoại lệ Python 3.12](https://docs.python.org/3.12/library/exceptions.html) · [Ruff F601](https://docs.astral.sh/ruff/rules/multi-value-repeated-key-literal/) · [Ruff F634](https://docs.astral.sh/ruff/rules/if-tuple/)
 
 ### Khi chạy lại một bài
 
@@ -103,7 +113,7 @@ def binh_phuong(x):
     return x ** 2
 ```
 
-Tạo tệp `bai_tap.py`, nhập hai dòng dưới đây và chạy tệp đó. Terminal sẽ in `49`.
+Tạo tệp `bai_tap.py`. Trong **Gói và tệp**, đánh dấu `cong_cu.py` rồi bấm **Lưu**. Nhập hai dòng dưới đây và chạy `bai_tap.py`. Terminal sẽ in `49`.
 
 ```python
 from cong_cu import binh_phuong
@@ -126,6 +136,7 @@ print(binh_phuong(7))
 | `vercel.json` | Cấu hình Vercel để phục vụ bản dựng trong `docs/` từ thư mục gốc của kho. |
 | `src/examples.js` | Nội dung mặc định `starter` và các bài trong Thư viện mẫu. |
 | `src/storage.js` | Đọc, ghi không gian làm việc phiên bản 1 và kiểm tra tên tệp. |
+| `src/file-tree.js`, `src/editor-tools.js` | Cây tệp, kéo thả, chụp hai chế độ PNG và các nút đổi cỡ chữ. |
 | `src/icons.js` | Các biểu tượng Lucide được đưa vào bản dựng. |
 | `public/workspace-imports.py`, `public/install-packages.py`, `public/package-loader.js` | Quét tệp của bài, nạp gói đã khai báo, phân giải các import và định tuyến các bản dựng Pyodide tới nguồn tương ứng. |
 | `src/notebook.js` | Xuất tệp đang mở, các mô-đun đã chọn, đầu vào của bài và danh sách gói sang notebook Jupyter/Colab. |

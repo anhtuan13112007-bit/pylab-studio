@@ -43,7 +43,7 @@ export async function checkPython(view) {
   if (!issues) return [{from:0,to:0,severity:'info',message:'Chưa tải được bộ kiểm tra Python. Sửa mã để thử lại.'}]
   return issues.map(issue => {
     const from = offset(doc,issue.start_location)
-    const severity = ['F631','F632'].includes(issue.code) ? 'warning' : 'error'
+    const severity = ['F601','F631','F632','F634'].includes(issue.code) ? 'warning' : 'error'
     return {from,to:Math.max(from,offset(doc,issue.end_location)),severity,
       message:'Dòng '+Math.min(doc.lines,issue.start_location.row)+' · '+hint(issue,doc.lineAt(from).text)}
   })
