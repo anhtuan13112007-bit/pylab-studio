@@ -35,6 +35,28 @@ export const colors = HighlightStyle.define([
   {tag:t.comment,color:'var(--tok-comment)',fontStyle:'italic'}
 ])
 
+const bundled = new Set(['numpy','scipy','sympy','pandas','matplotlib','mpmath'])
+export function suggestedPackages(files) {
+  const local = new Set(files.map(file => file.name.slice(0,-3)))
+  const names = new Set()
+  for (const {code} of files) {
+    // This short scan is just a background download hint. The runner still
+    // resolves the full workspace with Python's AST when the user presses Run.
+    const tree = pythonSupport.language.parser.parse(code.slice(0,8192))
+    for (const statement of tree.topNode.getChildren('ImportStatement')) {
+      const from = statement.firstChild?.name === 'from'
+      for (let token = statement.firstChild?.nextSibling; token; token = token.nextSibling) {
+        if (token.name === 'VariableName' && (from || ['import',','].includes(token.prevSibling?.name))) {
+          const name = code.slice(token.from,token.to)
+          if (bundled.has(name) && !local.has(name)) names.add(name)
+        }
+        if (from) break
+      }
+    }
+  }
+  return [...names].sort()
+}
+
 // CodeMirror draws the selection background behind the syntax-colored text.
 const selectedText = Decoration.mark({class: 'cm-selectedText'})
 const selectionTextColors = EditorView.decorations.compute(['selection'], state =>

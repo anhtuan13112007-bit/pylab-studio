@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile, unlink } from 'node:fs/promises'
+import {fileURLToPath} from 'node:url'
 
 const destination = new URL('../public/runtime/', import.meta.url)
 const built = new URL('../docs/runtime/', import.meta.url)
@@ -59,5 +60,44 @@ for (const [name, entry] of Object.entries(lock.packages)) {
   if (name.endsWith('-tests')) continue
   for (const module of entry.imports) catalog.imports[module] = name
   if (!bundled.has(name)) catalog.remoteFiles.push(entry.file_name)
+}
+// CPython validates each .pyc against its source. Keep the original wheels
+// (and their upstream integrity checks) available independently of this cache.
+const compiler = (await readFile(new URL('./bytecode.py',import.meta.url),'utf8')).replaceAll('\r\n','\n')
+const caches = []
+for (const directory of [destination,built]) {
+  try {
+    const manifest = JSON.parse(await readFile(new URL('package-sources.json',directory),'utf8'))
+    caches.push({directory,entries:manifest.bytecode || {}})
+  } catch (error) { if (error.code !== 'ENOENT') throw error }
+}
+catalog.bytecode = {}
+let python
+for (const name of ['numpy','scipy','sympy']) {
+  const wheel = lock.packages[name]
+  const key = createHash('sha256').update(compiler + lock.info.version + wheel.sha256).digest('hex').slice(0,16)
+  const filename = name + '-bytecode-' + key + '.zip'
+  let bytes
+  for (const {directory,entries} of caches) {
+    if (entries[name]?.file_name === filename) bytes = await cached(directory,entries[name])
+    if (bytes) break
+  }
+  if (!bytes) {
+    if (!python) {
+      const {loadPyodide} = await import('pyodide')
+      python = await loadPyodide({packageCacheDir:fileURLToPath(destination)})
+      await python.loadPackage(['numpy','scipy','sympy'],{checkIntegrity:true})
+      python.runPython(compiler)
+    }
+    python.FS.writeFile('/tmp/source.whl',await readFile(new URL(wheel.file_name,destination)))
+    python.runPython("with open('/tmp/cache.zip','wb') as out: out.write(build_cache('/tmp/source.whl'))")
+    bytes = python.FS.readFile('/tmp/cache.zip')
+  }
+  await writeFile(new URL(filename,destination),bytes)
+  catalog.bytecode[name] = {file_name:filename,sha256:createHash('sha256').update(bytes).digest('hex')}
+  const obsolete = caches.find(cache => cache.directory === destination)?.entries[name]?.file_name
+  if (obsolete && obsolete !== filename && new RegExp('^' + name + '-bytecode-[a-f0-9]{16}\\.zip$').test(obsolete)) {
+    await unlink(new URL(obsolete,destination)).catch(error => {if (error.code !== 'ENOENT') throw error})
+  }
 }
 await writeFile(new URL('package-sources.json', destination), JSON.stringify(catalog) + '\n')

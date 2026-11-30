@@ -20,6 +20,7 @@
     "@codemirror/view": "^6.37.0",
     "@lezer/highlight": "^1.2.1",
     "codemirror": "6.0.2",
+    "fflate": "0.8.3",
     "lucide": "npm:lucide-static@0.468.0",
     "modern-screenshot": "4.7.0",
     "pyodide": "0.27.7"

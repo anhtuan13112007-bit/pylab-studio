@@ -36,9 +36,9 @@ Mở địa chỉ máy chủ in ra, mặc định là `http://127.0.0.1:4173`. M
 | Thanh trên | Bấm mũi tên **⌃** ở góc phải để thu thanh có nút **Hình nền** lên trên. Bấm mũi tên **⌄** ở mép trên để mở lại. Nút dùng được bằng chuột, cảm ứng hoặc phím Tab rồi Enter. Trình duyệt nhớ lựa chọn sau khi tải lại, riêng cho từng địa chỉ web. |
 | Thanh bên | Dấu `+` mở ô tên tệp. Nhấn **Enter** để tạo. Biểu tượng thư mục có dấu `+` tạo thư mục làm việc. Kéo tệp tới vị trí mới hoặc mở **⋯ → Di chuyển**. Có thể đổi tên, xóa tệp và nhập tệp UTF-8 `.py` tối đa 1 MB. |
 | Cỡ chữ mã | Dùng hai nút kính lúp ở chân khung mã để chỉnh từ 70% đến 200%. Bấm số phần trăm để về 100%. Trình duyệt nhớ mức đã chọn. |
-| Chụp mã Python | Cuộn đến đoạn muốn chụp, bấm biểu tượng máy ảnh ở đầu khung mã, chọn **Chụp kèm Terminal** nếu cần rồi bấm **Tải ảnh PNG**. Ảnh lấy phần đang hiển thị, gồm màu cú pháp và số dòng. |
-| Trình soạn thảo | Tô màu cú pháp, đánh số dòng, thụt lề 4 dấu cách, đánh dấu cặp ngoặc, gấp khối, tìm trong mã và hoàn tác. Thanh dưới hiển thị vị trí con trỏ. |
-| Bàn làm việc | Lần chạy đầu của bài khởi động Python. Khi sửa và chạy lại cùng bài, trang dùng lại Python và những thư viện đã nạp. Nút Dừng kết thúc cả bộ chạy, kể cả khi mã lặp vô hạn. |
+| Chụp mã Python | Bấm nút máy ảnh rồi **Tải ảnh PNG** để lấy toàn bộ tệp, kể cả dòng đang gấp hoặc ngoài vùng cuộn. Dòng dài tự xuống hàng trong ảnh. Bật **Chụp kèm toàn bộ Terminal** để lấy cả lệnh, kết quả đã lưu và đồ thị. Bài rất dài được chia thành các trang PNG đánh số trong một tệp ZIP. |
+| Trình soạn thảo | Tô màu cú pháp, đánh số dòng, thụt lề 4 dấu cách, đánh dấu cặp ngoặc, gấp khối, tìm trong mã và hoàn tác. Toán tử `!=` hiển thị bằng hai ký tự trong khung mã và ảnh xuất. |
+| Bàn làm việc | Trong chế độ mặc định, web chuẩn bị Python và các thư viện đi kèm khi bạn mở hoặc sửa bài. Nút **Chạy mã** chạy nội dung tệp. Nút **Dừng** kết thúc cả bộ chạy, kể cả khi mã lặp vô hạn. |
 | Terminal | Xem lệnh chạy, kết quả, lỗi và thời gian thực thi sau khi nạp Python. Traceback hiển thị tên tệp và số dòng. Nút thùng rác xóa phần hiển thị. Đầu ra giới hạn 65.536 ký tự để bảo vệ độ phản hồi. |
 | Đầu vào | Tệp mới nhận dữ liệu trực tiếp trong Terminal. Gõ một dòng tại dấu nhắc rồi bấm Enter. Dùng Ctrl+D hoặc nút EOF để báo kết thúc luồng nhập. Thẻ Đầu vào cho phép chuyển sang dữ liệu soạn sẵn để chạy lại một bộ test. Tệp cũ có sẵn dữ liệu vẫn dùng chế độ soạn sẵn. |
 | Hình nền | Mở **Hình nền** trên thanh trên cùng. Chọn ảnh hoặc **Video từ máy** (MP4/WebM, hỗ trợ 4K), xem trước rồi bấm **Lưu giao diện**. Hai thanh trượt chỉnh riêng độ trong suốt của trình soạn thảo và Terminal. Có thể tạm dừng video ngay trên thanh trên. |
@@ -72,7 +72,9 @@ Ruff cũng nhắc khi từ điển lặp khóa, như `{"điểm": 7, "điểm": 
 
 ### Khi chạy lại một bài
 
-Lần đầu, Python khởi động và nạp các gói bài cần. Những lần tiếp theo trong cùng phiên dùng lại thư viện đã nạp. Bạn có thể sửa mã, thêm lệnh import hoặc đổi dữ liệu nhập rồi bấm **Chạy mã**. Biến của chương trình bắt đầu lại từ đầu. Hai thư mục `/home/pyodide` và `/tmp` được tạo mới cho từng lượt, kể cả khi tên tệp trùng với lượt trước. Một số trạng thái bên trong thư viện, chẳng hạn tùy chỉnh toàn cục của NumPy, có thể được giữ trong phiên.
+Khi bạn mở bài, web có thể chuẩn bị bộ chạy và các gói đi kèm xuất hiện trong các dòng import đầu tệp. Bạn có thể bấm **Chạy mã** ngay trong lúc chuẩn bị. NumPy, SciPy và SymPy có thêm bytecode dựng sẵn bằng đúng phiên bản Python của web để giảm thời gian biên dịch khi import. Lần đầu trên một trình duyệt mới còn phụ thuộc vào tốc độ tải bộ chạy và thư viện.
+
+Những lần chạy sau trong cùng phiên dùng lại thư viện đã nạp. Bạn có thể sửa mã, thêm lệnh import hoặc đổi dữ liệu nhập rồi bấm **Chạy mã**. Biến của chương trình bắt đầu lại từ đầu. Hai thư mục `/home/pyodide` và `/tmp` được tạo mới cho từng lượt. Một số trạng thái bên trong thư viện, chẳng hạn tùy chỉnh toàn cục của NumPy, có thể được giữ trong phiên.
 
 Đổi bài, thay đổi quyền trong **Gói và tệp**, dừng chương trình hoặc tải lại trang sẽ kết thúc phiên. Phiên cũng được giải phóng sau lỗi, khi bài còn tác vụ asyncio đang chờ lúc kết thúc hoặc sau 10 phút nghỉ giữa hai lượt. Nếu muốn đặt lại toàn bộ trạng thái thư viện, hãy tải lại trang.
 
@@ -136,12 +138,12 @@ print(binh_phuong(7))
 | `vercel.json` | Cấu hình Vercel để phục vụ bản dựng trong `docs/` từ thư mục gốc của kho. |
 | `src/examples.js` | Nội dung mặc định `starter` và các bài trong Thư viện mẫu. |
 | `src/storage.js` | Đọc, ghi không gian làm việc phiên bản 1 và kiểm tra tên tệp. |
-| `src/file-tree.js`, `src/editor-tools.js` | Cây tệp, kéo thả, chụp hai chế độ PNG và các nút đổi cỡ chữ. |
+| `src/file-tree.js`, `src/editor-tools.js`, `src/code-capture.js` | Cây tệp, kéo thả, cỡ chữ và xuất ảnh toàn bộ mã cùng Terminal. |
 | `src/icons.js` | Các biểu tượng Lucide được đưa vào bản dựng. |
 | `public/workspace-imports.py`, `public/install-packages.py`, `public/package-loader.js` | Quét tệp của bài, nạp gói đã khai báo, phân giải các import và định tuyến các bản dựng Pyodide tới nguồn tương ứng. |
 | `src/notebook.js` | Xuất tệp đang mở, các mô-đun đã chọn, đầu vào của bài và danh sách gói sang notebook Jupyter/Colab. |
 | `public/runner.js` | Khởi tạo Python, chuẩn bị các mô-đun, đọc stdin, truyền kết quả và lỗi về giao diện. |
-| `scripts/runtime.mjs` | Chuẩn bị bộ chạy, các gói toán học và danh sách tên import. Kiểm tra SHA-256 của từng gói theo lockfile của Pyodide. |
+| `scripts/runtime.mjs`, `scripts/bytecode.py` | Chuẩn bị các gói toán học, kiểm tra SHA-256 theo lockfile và tạo bộ đệm bytecode cho các mô-đun thường nạp lúc khởi động. CPython đối chiếu bytecode với nội dung tệp nguồn. |
 | `scripts/serve.mjs`, `Mo-AT-Python.cmd` | Máy chủ local và lối tắt Windows. |
 | `vite.config.js`, `package.json`, `package-lock.json` | Đường dẫn tài nguyên tương đối, lệnh dự án và phiên bản thư viện. |
 | `docs/` | Bản web đã dựng, gồm giao diện và bộ chạy Python. Máy chủ local và GitHub Pages đều phục vụ thư mục này. Sửa các tệp nguồn rồi dựng lại để cập nhật. |

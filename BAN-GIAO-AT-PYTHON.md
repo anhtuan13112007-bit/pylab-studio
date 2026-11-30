@@ -1,6 +1,6 @@
 # AT Python · Hồ sơ bàn giao
 
-Cập nhật ngày 29/11/2026. AT Python là phòng thực hành Python bằng tiếng Việt. Mã chạy ngay trong trình duyệt bằng CPython 3.12.7 qua Pyodide 0.27.7. Người học có thể mở web và bắt đầu gõ ngay.
+Cập nhật ngày 30/11/2026. AT Python là phòng thực hành Python bằng tiếng Việt. Mã chạy ngay trong trình duyệt bằng CPython 3.12.7 qua Pyodide 0.27.7. Người học có thể mở web và bắt đầu gõ ngay.
 
 ## Địa chỉ và bản đang sửa
 
@@ -25,7 +25,7 @@ Cập nhật ngày 29/11/2026. AT Python là phòng thực hành Python bằng t
 | Tệp và lưu bài | Tạo, đổi tên, xóa, tải xuống hoặc nhập tệp `.py`. Bài được tự lưu trên thiết bị. Trong **Gói và tệp**, chọn những tệp khác trong bài mà chương trình được phép import. |
 | Bài mẫu | Tám bài có thể tìm theo tên, chủ đề và mô tả. Bao gồm chào hỏi, Fibonacci, kim tự tháp sao, nhập liệu, trung bình, số nguyên tố, đếm từ và phương trình bậc nhất. |
 | Sắp xếp bài | Enter xác nhận tạo tệp. Tạo thư mục từ thanh bên, kéo tệp để sắp xếp hoặc dùng **⋯ → Di chuyển**. Thư mục, thứ tự và bài cũ cùng lưu dưới khóa workspace hiện hành. |
-| Chụp và đổi cỡ chữ | Máy ảnh chụp phần mã đang hiển thị và có tùy chọn kèm Terminal. Hai nút kính lúp chỉnh cỡ chữ từ 70% đến 200%. Bấm phần trăm để về 100%. |
+| Chụp và đổi cỡ chữ | Máy ảnh lấy toàn bộ mã, gồm dòng đang gấp, và có thể kèm toàn bộ kết quả cùng đồ thị ở Terminal. Ảnh dài được chia trang và tải chung thành ZIP. Toán tử `!=` giữ nguyên hai ký tự. Hai nút kính lúp chỉnh cỡ chữ từ 70% đến 200%. |
 | Thư viện và đồ thị | Đi kèm NumPy, SymPy, SciPy, pandas, Matplotlib, mpmath và micropip. Xem hình Matplotlib trong giao diện và tải PNG. Có thể bật Internet riêng cho bài để nạp gói tương thích. |
 | Notebook | Xuất bài, các mô-đun đã chọn và đầu vào thành `.ipynb` để mở bằng Jupyter hoặc Colab. |
 | Giao diện | Chế độ sáng/tối, ảnh hoặc video nền từ thiết bị, nút tạm dừng video, chỉnh độ trong suốt của hai khung. Màu chữ thích ứng với nền trong suốt. Vùng chọn dùng màu tương phản. |
@@ -43,7 +43,8 @@ Bản local, Pages và Vercel lưu bài theo từng địa chỉ. Khi muốn chu
 | Chạy Python, nhập/xuất và lỗi khi chạy | `src/sandbox.js`, `src/terminal.js`, `public/sandbox.html`, `public/runner.js` |
 | Thư viện, quyền và import giữa các tệp | `scripts/runtime.mjs`, `public/package-loader.js`, `public/workspace-imports.py`, `public/install-packages.py`, `src/run-permissions.js` |
 | Bài mẫu, lưu bài, xuất notebook | `src/examples.js`, `src/storage.js`, `src/notebook.js` |
-| Kéo thả, chụp PNG, thu phóng | `src/file-tree.js`, `src/editor-tools.js`, hộp thoại trong `src/main.js` |
+| Kéo thả, chụp PNG, thu phóng | `src/file-tree.js`, `src/code-capture.js`, `src/editor-tools.js`, hộp thoại trong `src/main.js` |
+| Tăng tốc lần đầu | `scripts/bytecode.py` dựng bộ đệm từ wheel đã xác minh. `src/main.js` yêu cầu chuẩn bị bộ chạy và các gói nội bộ đầu bài. `public/package-loader.js` nạp nhiều gói trong một đợt. |
 | Hình nền, kích thước, hiệu ứng, đồ thị | `src/appearance*.js`, `src/background-*.js`, `src/pane-sizing.js`, `src/pointer-effects.js`, `src/plots.js`, `src/matplotlib-backend.py` |
 | Build và phát hành | `package.json`, `package-lock.json`, `vite.config.js`, `vercel.json`, `scripts/serve.mjs` |
 | Kiểm thử hồi quy | `scripts/editor.test.mjs` cho màu và gợi ý, `scripts/security.test.mjs` cho quyền và vùng cách ly |

@@ -33,16 +33,29 @@ function setupRuntimeAssets(port, online, readInput) {
     return nativeFetch(input, {...options, credentials:'omit', referrerPolicy:'no-referrer'})
   }
 }
+const installedCaches = new Set()
+async function loadCatalogPackages(runtime, names, bytecode) {
+  const install = runtime.loadPackage(names,{checkIntegrity:true,messageCallback:()=>{},errorCallback:()=>{}})
+  const caches = names.filter(name => bytecode?.[name] && !installedCaches.has(name))
+  await Promise.all([install,...caches.map(async name => {
+    try {
+      const response = await self.fetch(runtimeIndex + bytecode[name].file_name)
+      const archive = await response.arrayBuffer()
+      await install
+      if (!Object.hasOwn(runtime.loadedPackages,name)) return
+      runtime.unpackArchive(archive,'zip',{extractDir:runtime.runPython("import sysconfig; sysconfig.get_path('purelib')")})
+      installedCaches.add(name)
+    } catch { /* Source wheels can run on their own. */ }
+  })])
+  if (names.some(name => !Object.hasOwn(runtime.loadedPackages,name))) throw Error('Gói chưa có trong bản cục bộ hoặc chưa được phép tải.')
+}
 async function loadWorkspacePackages(runtime, data, post) {
   const issues = Object.create(null)
   const scope = runtime.toPy({
     entry:data.name, declarations:data.requirements, catalog_json:JSON.stringify(data.imports),
     show_progress:name => post({type:'packages',name}),
     remember_error:(name,message) => {issues[name]=message},
-    load_catalog:async name => {
-      await runtime.loadPackage(name,{checkIntegrity:true,messageCallback:()=>{},errorCallback:()=>{}})
-      if (!Object.hasOwn(runtime.loadedPackages,name)) throw Error('Gói chưa có trong bản cục bộ hoặc chưa được phép tải.')
-    }
+    load_catalog:names => loadCatalogPackages(runtime,typeof names === 'string' ? [names] : names.toJs(),data.bytecode)
   })
   try {
     await runtime.runPythonAsync(data.scanner + '\n' + data.installer, {globals:scope})

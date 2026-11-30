@@ -43,6 +43,7 @@ if specified:
         raise ValueError("Không cài được gói đã khai báo: " + ", ".join(specified) + ". "
                          + reason(error) + " · Kiểm tra tên, phiên bản hoặc xuất notebook để chạy bằng CPython.") from None
 
+pending = {}
 for module in workspace_imports(Path("/home/pyodide"), entry):
     if available(module):
         continue
@@ -51,10 +52,17 @@ for module in workspace_imports(Path("/home/pyodide"), entry):
         if module not in sys.stdlib_module_names and not module.startswith("_"):
             remember_error(module, "Mở Gói và tệp để chọn mô-đun của bài hoặc khai báo gói cần tải.")
         continue
-    show_progress(package or module)
+    pending[module] = package
+
+if pending:
+    names = sorted(set(pending.values()))
+    show_progress(", ".join(names))
     try:
-        await load_catalog(package)
-    except Exception as error:
-        # Optional imports (try/except or platform branches) must still get to
-        # execute. Show the installation detail if the actual import fails.
-        remember_error(module, "Không nạp được " + (package or module) + ": " + reason(error))
+        await load_catalog(names)
+    except Exception:
+        for module, package in pending.items():
+            if not available(module):
+                try:
+                    await load_catalog(package)
+                except Exception as error:
+                    remember_error(module, "Không nạp được " + package + ": " + reason(error))

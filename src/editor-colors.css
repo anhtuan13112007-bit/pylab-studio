@@ -1,5 +1,19 @@
 /* Python syntax colors follow the application theme. */
 :root{--tok-punctuation:#405771}
+#editor .cm-scroller, #editor .cm-content, .capture-sheet, #out-panel {
+  font-variant-ligatures:none;
+  font-feature-settings:"liga" 0,"calt" 0,"clig" 0,"dlig" 0;
+}
+.capture-host {position:fixed;top:0;left:-10000px;pointer-events:none}
+.capture-sheet {width:1120px;background:var(--surface);color:var(--ink);font-family:var(--mono);tab-size:4}
+.capture-heading {padding:12px 20px;font-weight:700;background:var(--tint);overflow-wrap:anywhere}
+.capture-row {display:grid;grid-template-columns:calc(var(--digits) * 1ch + 38px) minmax(0,1fr);padding-right:20px}
+.capture-number {color:var(--muted);text-align:right;padding-right:16px;user-select:none}
+.capture-text,.capture-output,.capture-command {white-space:break-spaces;overflow-wrap:anywhere;min-height:var(--capture-line)}
+.capture-term {color:#eaf2ea;background:#17251d;padding-inline:20px}
+.capture-command {color:#b9e198}
+.capture-plot img {display:block;max-width:100%;max-height:960px;object-fit:contain}
+.capture-slice {overflow:hidden}
 :root[data-theme=dark]{--tok-punctuation:#bdcbe0}
 :root[data-theme=light][data-editor-contrast=bright] .editor-pane{--tok-punctuation:#ddeaff}
 :root{--tok-keyword:#893b80;--tok-string:#26704a;--tok-number:#924219;--tok-function:#795000;--tok-comment:#69766b;

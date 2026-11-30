@@ -1,5 +1,3 @@
-import { capturePlot } from './plots.js'
-
 export function setupEditorZoom(editor) {
   const key = 'at-python.editor.zoom'
   const smaller = document.getElementById('zoom-out')
@@ -26,24 +24,4 @@ export function setupEditorZoom(editor) {
   bigger.onclick = () => change(percent + 10)
   reset.onclick = () => change(100)
   apply()
-}
-
-export async function capturePanes(withTerminal) {
-  const { domToBlob } = await import('modern-screenshot')
-  const node = document.querySelector(withTerminal ? '.panels' : '.editor-pane')
-  const rootStyle = getComputedStyle(document.documentElement)
-  const backgroundColor = rootStyle.getPropertyValue('--page').trim()
-  return domToBlob(node, {
-    type: 'image/png', scale: Math.min(2, window.devicePixelRatio || 1), backgroundColor,
-    font: false, fetchFn: capturePlot, features: {restoreScrollPosition: true},
-    filter: child => !(child instanceof Element && (child.hidden || child.matches('.tools, .zoom-tools, .size-grip, #clear, .cm-cursorLayer, .cm-tooltip'))),
-    onCloneEachNode(clone) {
-      if (!(clone instanceof HTMLElement)) return
-      // Keep text readable when the live panes sit over a photo or video.
-      if (clone.classList.contains('editor-pane')) {
-        clone.style.backgroundColor = document.documentElement.dataset.editorContrast === 'bright' ? '#202822' : rootStyle.getPropertyValue('--surface')
-      }
-      if (clone.classList.contains('terminal-pane')) clone.style.backgroundColor = '#15221b'
-    }
-  })
 }

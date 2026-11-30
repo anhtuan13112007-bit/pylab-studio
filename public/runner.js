@@ -48,6 +48,11 @@ async function runJob(data, port) {
       runtime.FS.writeFile(sitePackages + '/_pylab_matplotlib_backend.py', data.plotBackend, {encoding:'utf8'})
       runtime.registerJsModule('_pylab_display', {send_png:(...args) => sendPlot?.(...args)})
     }
+    if (data.prepareOnly) {
+      if (data.packages.length) await loadCatalogPackages(runtime,data.packages,data.bytecode)
+      post({type:'ready'})
+      return
+    }
     sendPlot = (id, number, title, bytes) => {
       flush()
       const png = new Blob([bytes.toJs()], {type:'image/png'})
@@ -69,7 +74,10 @@ async function runJob(data, port) {
     }
     const requirements = data.requirements
     if (installedRequirements === requirements) data.requirements = ''
-    const issues = await loadWorkspacePackages(runtime, data, post)
+    // A source file with no import keyword cannot contain an AST import.
+    // Avoid parsing long calculation-only scripts twice on their first run.
+    const needsPackages = data.requirements || /\bimport\b/.test(data.code)
+    const issues = needsPackages ? await loadWorkspacePackages(runtime, data, post) : {}
     installedRequirements = requirements
     scope = runtime.toPy({})
     scope.set('_package_issues', JSON.stringify(issues))

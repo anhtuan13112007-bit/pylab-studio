@@ -3,13 +3,22 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { initSync, PositionEncoding, Workspace } from '@astral-sh/ruff-wasm-web'
 import { highlightTree } from '@lezer/highlight'
-import { colors, pythonSupport } from '../src/editor.js'
+import { colors, pythonSupport, suggestedPackages } from '../src/editor.js'
 import { starter, examples } from '../src/examples.js'
 import { hint, lintOptions } from '../src/python-lint-rules.js'
 import { readWorkspace, writeWorkspace, moveFile, filesIn } from '../src/storage.js'
 
 initSync({ module: readFileSync(new URL('../node_modules/@astral-sh/ruff-wasm-web/ruff_wasm_bg.wasm', import.meta.url)) })
 const checker = new Workspace(lintOptions, PositionEncoding.Utf16)
+
+test('Chuẩn bị đúng gói đi kèm từ dòng import, kể cả nhiều tên và tệp cục bộ', () => {
+  const code = [
+    'import numpy as np, scipy.linalg as la', 'from sympy import symbols',
+    'from .matplotlib import figure', 'from mylib import pandas',
+    's = """', 'import mpmath', '"""', '# import pandas'
+  ].join('\n')
+  assert.deepEqual(suggestedPackages([{name:'bai.py',code},{name:'sympy.py',code:''}]),['numpy','scipy'])
+})
 
 const syntaxSample = [
   'import sympy as sp',

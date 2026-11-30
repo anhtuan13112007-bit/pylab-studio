@@ -11,14 +11,15 @@ async function readAsset(path) {
 }
 async function loadSetup() {
   const [scripts, catalog, lock, scanner, installer] = await Promise.all([
-    Promise.all(['runtime/pyodide.js','runtime/pyodide.asm.js','package-loader.js?protocol=2','runner.js?protocol=2'].map(readAsset)),
+    Promise.all(['runtime/pyodide.js','runtime/pyodide.asm.js','package-loader.js?protocol=3','runner.js?protocol=3'].map(readAsset)),
     readAsset('runtime/package-sources.json').then(JSON.parse),
     readAsset('runtime/pyodide-lock.json').then(JSON.parse),
-    readAsset('workspace-imports.py'), readAsset('install-packages.py')
+    readAsset('workspace-imports.py'), readAsset('install-packages.py?protocol=3')
   ])
   const assets = new Map(core.map(name => [name, {url:local('runtime/' + name)}]))
   const remote = new Set(catalog.remoteFiles)
-  for (const [name, entry] of Object.entries(lock.packages)) {
+  const bytecode = catalog.bytecode || {}
+  for (const [name, entry] of [...Object.entries(lock.packages), ...Object.entries(bytecode)]) {
     if (name.endsWith('-tests')) continue
     const file = entry.file_name
     const online = remote.has(file)
@@ -26,7 +27,7 @@ async function loadSetup() {
     assets.set(file, {url:new URL(file, online ? cdn : local('runtime/')), online,
                        integrity:'sha256-' + btoa(String.fromCharCode(...digest))})
   }
-  return {source:scripts.join('\n;\n'), assets, imports:catalog.imports, scanner, installer}
+  return {source:scripts.join('\n;\n'), assets, imports:catalog.imports, bytecode, scanner, installer}
 }
 let session
 const idleTimeout = 10 * 60 * 1000
@@ -96,7 +97,7 @@ export function startSandbox(key, job, onMessage, onError) {
   let sent = 0
   const served = new Set()
   async function start() {
-    const {assets, imports, scanner, installer} = await setup
+    const {assets, imports, bytecode, scanner, installer} = await setup
     if (abort.signal.aborted) return
     port1.onmessage = async ({data}) => {
       if (!data || abort.signal.aborted) return
@@ -123,7 +124,7 @@ export function startSandbox(key, job, onMessage, onError) {
         if (!abort.signal.aborted) port1.postMessage({type:'asset',name:data.name,error:error.message})
       }
     }
-    current.control.postMessage({...job, imports, scanner, installer}, [port2])
+    current.control.postMessage({...job, imports, bytecode, scanner, installer}, [port2])
   }
   start().catch(error => {if (!abort.signal.aborted) onError(error.message)})
   function finishRun() {

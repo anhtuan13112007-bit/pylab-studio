@@ -2,11 +2,11 @@ import './style.css'
 import plotBackend from './matplotlib-backend.py?raw'
 import { displayPlot, clearPlots } from './plots.js'
 import './editor-colors.css'
-import { createEditor } from './editor.js'
+import { createEditor, suggestedPackages } from './editor.js'
 import { starter, examples } from './examples.js'
 import { readWorkspace, writeWorkspace, validName, availableName, filesIn, moveFile } from './storage.js'
 import { renderFileTree } from './file-tree.js'
-import { setupEditorZoom, capturePanes } from './editor-tools.js'
+import { setupEditorZoom } from './editor-tools.js'
 import { icon, renderIcons } from './icons.js'
 import { setupAppearance } from './appearance.js'
 import { setupPaneSizing } from './pane-sizing.js'
@@ -14,7 +14,7 @@ import './pointer-effects.js'
 // The notebook exporter is loaded when a notebook is requested.
 import { closeInput, requestInput } from './terminal.js'
 import { filesForRun, checkPackages } from './run-permissions.js'
-import { startSandbox, discardPythonSession } from './sandbox.js'
+import { startSandbox, discardPythonSession as closeInterpreter } from './sandbox.js'
 
 const permissions = new Map()
 const accessFor = id => permissions.get(id) || {sharedIds:[], online:false}
@@ -32,8 +32,10 @@ const workspace = readWorkspace()
 const current = () => workspace.files.find(f=>f.id===workspace.active)
 let task = null, saveTimer = 0, toastTimer = 0
 let view = 'studio'
+let preparation = null, prepareTimer = 0, preparedPlan = '', ranInSession = false
+let preparedPackages = []
 const editor = createEditor($('editor'), current().code, code => {
-  current().code = code; scheduleSave()
+  current().code = code; scheduleSave(); schedulePreparation()
 }, (line,col) => { $('cursor').textContent = 'Dòng '+line+', cột '+col }, runOrStop)
 setupAppearance(notify)
 setupPaneSizing()
@@ -150,7 +152,7 @@ function route() {
     if(btn.dataset.route===view)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')
   }
   if(view==='library')setFocusMode(false)
-  closeMenu(); editor.measure(); window.scrollTo(0,0)
+  closeMenu(); editor.measure(); window.scrollTo(0,0); schedulePreparation()
 }
 function navigate(page) { if(location.hash==='#'+page)route();else location.hash=page }
 all('[data-route]').forEach(btn=>{btn.onclick=()=>navigate(btn.dataset.route)})
@@ -175,7 +177,7 @@ function openFile(file) {
     workspace.active=file.id;editor.open(file.code)
     $('stdin').value=file.stdin || ''; resetConsole(); persist()
   }
-  showFiles(); navigate('studio');closeMenu()
+  showFiles(); navigate('studio');closeMenu();schedulePreparation()
 }
 function addFile(name,code='',stdin='',source=null,folderId=current().folderId ?? null) {
   const file={id:crypto.randomUUID(),name:availableName(name,filesIn(workspace,folderId)),code,stdin,source,folderId}
@@ -331,8 +333,8 @@ $('capture').onclick = () => {
   const body = elem('div','workspace-fields')
   const choice = elem('label','permission-choice')
   const withTerminal = elem('input'); withTerminal.type = 'checkbox'
-  choice.append(withTerminal, document.createTextNode('Chụp kèm Terminal'))
-  const note = elem('p','','Ảnh PNG ghi lại phần mã đang hiển thị trong khung.')
+  choice.append(withTerminal, document.createTextNode('Chụp kèm toàn bộ Terminal'))
+  const note = elem('p','','Chụp toàn bộ tệp, kể cả dòng đang gấp. Bài quá dài sẽ được tải thành nhiều trang PNG trong một tệp ZIP.')
   note.setAttribute('role','status'); body.append(choice,note)
   let busy = false
   dialog('Chụp mã Python',body,[['cancel','Hủy','secondary'],['ok','Tải ảnh PNG','primary']],async () => {
@@ -340,19 +342,17 @@ $('capture').onclick = () => {
     busy = true
     const include = withTerminal.checked
     const entry = current()
-    const restoreInput = include && !$('in-panel').hidden
-    if (restoreInput) tab(false)
     note.textContent = 'Đang tạo ảnh…'
     try {
-      const blob = await capturePanes(include)
+      const {capturePanes} = await import('./code-capture.js')
+      const {blob,filename} = await capturePanes(entry,include)
       if (body.isConnected && modal.open && entry === current()) {
-        downloadBlob(blob,entry.name.slice(0,-3) + (include ? '-terminal.png' : '.png'))
+        downloadBlob(blob,filename)
         modal.close()
       }
     } catch {
-      note.textContent = 'Chưa tạo được ảnh PNG. Hãy thử lại hoặc giảm kích thước khung.'
+      note.textContent = 'Chưa tạo được ảnh PNG. Hãy thử lại hoặc giảm cỡ chữ mã.'
     } finally {
-      if (restoreInput && body.isConnected && entry === current()) tab(true)
       busy = false
     }
   })
@@ -415,6 +415,48 @@ function appendOutput(text,isError=false,isInput=false) {
   const span=elem('span',isError?'stderr':isInput?'echo':'',text);$('output').append(span)
   if(follow)box.scrollTop=box.scrollHeight
 }
+function discardPythonSession() {
+  clearTimeout(prepareTimer)
+  preparation?.cancel()
+  closeInterpreter()
+  preparedPlan = ''; preparedPackages = []; ranInSession = false
+}
+function sessionKey(entry,access,requirements,files) {
+  return JSON.stringify([entry.id,entry.name,access.online,requirements,access.sharedIds,files.map(f=>f.name)])
+}
+function schedulePreparation() {
+  clearTimeout(prepareTimer)
+  if (task || ranInSession || view !== 'studio' || document.hidden) return
+  prepareTimer = setTimeout(prepareCurrent,350)
+}
+function prepareCurrent() {
+  if (preparation || task || ranInSession || view !== 'studio' || document.hidden) return
+  const entry = current(), access = accessFor(entry.id)
+  if (access.online) return
+  let files
+  try {files = filesForRun(workspace.files,entry,access.sharedIds)} catch {return}
+  const key = sessionKey(entry,access,'',files)
+  const names = suggestedPackages(files)
+  const plan = JSON.stringify([key,names])
+  if (plan === preparedPlan) return
+  if (preparedPackages.some(name => !names.includes(name))) discardPythonSession()
+  preparedPlan = plan
+  preparedPackages = names
+  let resolve
+  const done = new Promise(finish => {resolve=finish})
+  function finish(ok) {
+    if (preparation?.done !== done) return
+    preparation = null
+    if (ok) worker.release()
+    else worker.terminate()
+    resolve()
+    if (ok) schedulePreparation()
+  }
+  const worker = startSandbox(key,{online:false,prepareOnly:true,packages:names,plotBackend},
+    data => {if (data.type === 'ready' || data.type === 'failure') finish(data.type === 'ready')},
+    () => finish(false))
+  preparation = {key, done, cancel:() => finish(false)}
+}
 async function runOrStop() {
   if(task){stop();return}
   resetConsole();$('command').textContent='$ python '+current().name;status('Đang nạp Python…','busy');runButton(true)
@@ -432,7 +474,25 @@ async function runOrStop() {
       if (task !== worker) return
       finish();status('Lỗi bộ chạy','error');appendOutput(String(message).slice(0,1600),true)
     }
-    const key=JSON.stringify([entry.id,entry.name,job.online,job.requirements,access.sharedIds,job.files.map(f=>f.name)])
+    const key=sessionKey(entry,access,job.requirements,job.files)
+    clearTimeout(prepareTimer)
+    if (preparedPackages.length) {
+      const stillNeeded = suggestedPackages(job.files)
+      if (preparedPackages.some(name => !stillNeeded.includes(name))) discardPythonSession()
+      preparedPackages = []
+    }
+    ranInSession = true
+    if (preparation) {
+      const pending = preparation
+      if (pending.key !== key) pending.cancel()
+      else {
+        const waiting = {terminate:pending.cancel}
+        task = waiting
+        await pending.done
+        if (task !== waiting) return
+        task = null
+      }
+    }
     const worker=startSandbox(key, job, data=>{
       if(task!==worker)return
       if (++events > 10000) {fail('Đã dừng sau quá nhiều thông báo.');return}
@@ -521,7 +581,7 @@ $('help').onclick=()=>{
     ['Nhập dữ liệu','Khi input() chờ, gõ trong Terminal rồi nhấn Enter. Ctrl+D hoặc EOF kết thúc đầu vào. Trong thẻ Đầu vào có thể chọn dùng các dòng soạn sẵn.'],
     ['Tệp và thư mục','Dấu + mở ô đặt tên tệp. Nhấn Enter để tạo. Biểu tượng thư mục có dấu + tạo thư mục. Kéo tệp lên hoặc xuống, thả vào tên thư mục hoặc vào Ngoài thư mục. Bạn cũng có thể chọn ⋯ → Di chuyển để chọn thư mục và vị trí.'],
     ['Dùng mô-đun','Trong Gói và tệp, đánh dấu các mô-đun cần import. Mỗi mô-đun được chọn cần có tên tệp riêng cho lần chạy.'],
-    ['Cỡ chữ và ảnh chụp','Dùng hai nút kính lúp dưới khung mã để đổi cỡ chữ. Bấm vào phần trăm để về 100%. Nút máy ảnh phía trên chụp phần mã đang thấy, với tùy chọn chụp kèm Terminal.'],
+    ['Cỡ chữ và ảnh chụp','Dùng hai nút kính lúp dưới khung mã để đổi cỡ chữ. Bấm vào phần trăm để về 100%. Nút máy ảnh chụp toàn bộ tệp và có thể chụp kèm toàn bộ Terminal.'],
     ['Giữ bài làm','Web tự lưu theo trình duyệt. Bấm biểu tượng tải xuống hoặc Ctrl + S để lấy tệp .py. Xóa dữ liệu trình duyệt cũng xóa bài đã lưu.'],
     ['Di chuyển bằng bàn phím','Trong vùng mã, Tab thụt lề. Bấm Esc rồi Tab để chuyển đến điều khiển kế tiếp.']
   ])list.append(elem('dt','',title),elem('dd','',text))
@@ -539,3 +599,5 @@ showFiles();$('stdin').value=current().stdin||'';tab(false);route();runButton(fa
 persist()
 // Only the shipped starter is run automatically. Returning work stays editable until Run.
 if(view==='studio' && current().id==='main' && current().code===starter.code && workspace.files.length===1 && !workspace.requirements.trim())runOrStop()
+else schedulePreparation()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedulePreparation()})
