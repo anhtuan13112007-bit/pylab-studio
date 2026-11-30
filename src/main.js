@@ -7,7 +7,8 @@ import { starter, examples } from './examples.js'
 import { readWorkspace, writeWorkspace, validName, availableName, filesIn, moveFile } from './storage.js'
 import { renderFileTree } from './file-tree.js'
 import { setupEditorZoom } from './editor-tools.js'
-import { comparePrediction } from './prediction.js'
+import {SnippetStore} from './snippet-store.js'
+import {setupSnippetDialog} from './snippet-dialog.js'
 import { icon, renderIcons } from './icons.js'
 import { setupAppearance } from './appearance.js'
 import { setupPaneSizing } from './pane-sizing.js'
@@ -30,6 +31,7 @@ const elem = (name, className, text) => {
 }
 renderIcons()
 const workspace = readWorkspace()
+const snippets = new SnippetStore()
 const current = () => workspace.files.find(f=>f.id===workspace.active)
 let task = null, saveTimer = 0, toastTimer = 0
 let view = 'studio'
@@ -37,7 +39,7 @@ let preparation = null, prepareTimer = 0, preparedPlan = '', ranInSession = fals
 let preparedPackages = []
 const editor = createEditor($('editor'), current().code, code => {
   current().code = code; scheduleSave(); schedulePreparation()
-}, (line,col) => { $('cursor').textContent = 'Dòng '+line+', cột '+col }, runOrStop)
+}, (line,col) => { $('cursor').textContent = 'Dòng '+line+', cột '+col }, runOrStop,snippets)
 setupAppearance(notify)
 setupPaneSizing()
 setupEditorZoom(editor)
@@ -186,6 +188,7 @@ function addFile(name,code='',stdin='',source=null,folderId=current().folderId ?
   return file
 }
 const modal=$('modal'), form=modal.querySelector('form')
+setupSnippetDialog({store:snippets,editor,dialog,modal,elem,notify})
 modal.setAttribute('aria-labelledby','modal-title')
 let onSubmit=null
 $('modal-close').onclick = () => modal.close()
@@ -398,12 +401,10 @@ $('input-mode').onchange=()=>{current().inputMode=$('input-mode').value;schedule
 $('stdin').oninput=()=>{current().stdin=$('stdin').value;current().inputMode='batch';$('input-mode').value='batch';scheduleSave()}
 function status(text,type='') { $('run-state').replaceChildren(elem('span','dot '+type),document.createTextNode(text)) }
 function resetConsole() {
-  $('prediction-result').hidden = true
   clearPlots();$('output').replaceChildren();$('command').textContent='';$('elapsed').textContent='';tab(false);status('Sẵn sàng')
 }
-$('clear').onclick=()=>{ clearPlots();$('output').replaceChildren();$('command').textContent='';if(!task){$('prediction-result').hidden=true;$('elapsed').textContent='';status('Đã xóa kết quả')} }
+$('clear').onclick=()=>{ clearPlots();$('output').replaceChildren();$('command').textContent='';if(!task){$('elapsed').textContent='';status('Đã xóa kết quả')} }
 function runButton(busy) {
-  $('predict').disabled = busy
   $('run').classList.toggle('running',busy)
   const mac=/Mac|iPhone|iPad/.test(navigator.platform)
   $('run').replaceChildren(icon(busy?'square':'play'),elem('span','',busy?'Dừng':'Chạy mã'),elem('kbd','',mac?'⌘ B':'Ctrl B'))
@@ -412,10 +413,7 @@ function finish(reuse=false) {
   if(task) {if(reuse)task.release();else task.terminate()}
   task=null;closeInput();runButton(false)
 }
-function stop() {
-  finish();status('Đã dừng');$('elapsed').textContent=''
-  if (!$('prediction-result').hidden) predictionMessage('Đã dừng trước khi đối chiếu.')
-}
+function stop() { finish();status('Đã dừng');$('elapsed').textContent='' }
 function appendOutput(text,isError=false,isInput=false) {
   const box=$('out-panel'),follow=box.scrollHeight-box.scrollTop-box.clientHeight<36
   const span=elem('span',isError?'stderr':isInput?'echo':'',text);$('output').append(span)
@@ -463,52 +461,9 @@ function prepareCurrent() {
     () => finish(false))
   preparation = {key, done, cancel:() => finish(false)}
 }
-function runOrStop() {
-  if (task) stop()
-  else runFile()
-}
-function predictionMessage(message) {
-  const result = $('prediction-result')
-  result.hidden = false
-  result.replaceChildren(elem('strong','',message))
-  return result
-}
-function showComparison(expected,actual) {
-  const diff = comparePrediction(expected,actual)
-  const result = predictionMessage(diff ? 'Khác ở dòng ' + diff.line : 'Bạn đã đoán đúng!')
-  if (diff) {
-    const list = elem('dl')
-    for (const [label,text] of [['Dự đoán',diff.expected],['Thực tế',diff.actual]]) {
-      const value = text === undefined ? '(hết kết quả)' : text === '' ? '(dòng trống)' : text
-      list.append(elem('dt','',label),elem('dd','',value))
-    }
-    result.append(list)
-  }
-  $('out-panel').scrollTop = $('out-panel').scrollHeight
-}
-const predictions = new WeakMap()
-$('predict').onclick = () => {
-  const entry = current()
-  const body = elem('div','workspace-fields')
-  const label = elem('label','','Bạn đoán chương trình sẽ in gì?')
-  const field = elem('textarea','prediction-input')
-  field.rows = 5; field.spellcheck = false
-  field.value = predictions.get(entry) ?? ''
-  label.append(field)
-  body.append(label,elem('p','','Viết mỗi dòng như trong Terminal, kể cả lời nhắc của input(). Nếu bài không in gì, bạn có thể để trống.'))
-  dialog('Đoán kết quả · ' + entry.name,body,[['cancel','Hủy','secondary'],['ok','Chạy và đối chiếu','primary']],() => {
-    const expected = field.value
-    predictions.set(entry,expected)
-    modal.close()
-    runFile(expected)
-  })
-  field.focus()
-}
-async function runFile(expected) {
+async function runOrStop() {
+  if(task){stop();return}
   resetConsole();$('command').textContent='$ python '+current().name;status('Đang nạp Python…','busy');runButton(true)
-  const predicting = expected !== undefined
-  let stdout = ''
-  if (predicting) predictionMessage('Đang chờ kết quả để đối chiếu…')
   try {
     const entry = current()
     const access = accessFor(entry.id)
@@ -522,7 +477,6 @@ async function runFile(expected) {
     const fail = message => {
       if (task !== worker) return
       finish();status('Lỗi bộ chạy','error');appendOutput(String(message).slice(0,1600),true)
-      if (predicting) predictionMessage('Bộ chạy gặp lỗi. Hãy chạy lại để đối chiếu.')
     }
     const key=sessionKey(entry,access,job.requirements,job.files)
     clearTimeout(prepareTimer)
@@ -555,7 +509,6 @@ async function runFile(expected) {
       if(data.type==='text' && typeof data.text==='string' && characters<65580) {
         const part=data.text.slice(0,65580-characters)
         characters+=part.length;appendOutput(part,data.stream==='err',data.stream==='input')
-        if (predicting && data.stream === 'out') stdout += part
       }
       if(data.type==='plot') {
         if (!(data.png instanceof Blob) || data.png.type!=='image/png' || typeof data.title!=='string'
@@ -569,20 +522,12 @@ async function runFile(expected) {
       if(data.type==='done' && Number.isFinite(data.ms) && typeof data.ok==='boolean'){
         finish(data.ok && data.reusable===true);status(data.ok?'Hoàn tất':'Có lỗi',data.ok?'':'error')
         $('elapsed').textContent=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(data.ms/1000)+' s'
-        if (predicting) {
-          if (!data.ok) predictionMessage('Chương trình gặp lỗi. Sửa bài rồi thử đoán lại.')
-          else if (data.truncated) predictionMessage('Đầu ra đã bị rút gọn. Hãy thử với dữ liệu nhỏ hơn để đối chiếu.')
-          else showComparison(expected,stdout)
-        }
       }
       if(data.type==='failure' && typeof data.message==='string')fail(data.message)
     }, fail)
     task=worker
     if(worker.warm)status('Đang chạy…','busy')
-  } catch(err){
-    finish();status('Lỗi bộ chạy','error');appendOutput(err.message,true)
-    if (predicting) predictionMessage('Bộ chạy gặp lỗi. Hãy chạy lại để đối chiếu.')
-  }
+  } catch(err){finish();status('Lỗi bộ chạy','error');appendOutput(err.message,true)}
 }
 $('run').onclick=runOrStop
 $('packages').onclick=()=>{
@@ -640,6 +585,7 @@ $('help').onclick=()=>{
     ['Nhập dữ liệu','Khi input() chờ, gõ trong Terminal rồi nhấn Enter. Ctrl+D hoặc EOF kết thúc đầu vào. Trong thẻ Đầu vào có thể chọn dùng các dòng soạn sẵn.'],
     ['Tệp và thư mục','Dấu + mở ô đặt tên tệp. Nhấn Enter để tạo. Biểu tượng thư mục có dấu + tạo thư mục. Kéo tệp lên hoặc xuống, thả vào tên thư mục hoặc vào Ngoài thư mục. Bạn cũng có thể chọn ⋯ → Di chuyển để chọn thư mục và vị trí.'],
     ['Dùng mô-đun','Trong Gói và tệp, đánh dấu các mô-đun cần import. Mỗi mô-đun được chọn cần có tên tệp riêng cho lần chạy.'],
+    ['Gọi tắt lệnh','Bôi đen đoạn mã rồi mở Gọi tắt lệnh → Tạo lệnh để đặt tên, hoặc nhập mã trực tiếp. Gõ tên như /bien-a trên một dòng rồi nhấn Tab. Trên điện thoại, dùng nút Chèn trong danh sách.'],
     ['Cỡ chữ và ảnh chụp','Dùng hai nút kính lúp dưới khung mã để đổi cỡ chữ. Bấm vào phần trăm để về 100%. Nút máy ảnh chụp toàn bộ tệp và có thể chụp kèm toàn bộ Terminal.'],
     ['Giữ bài làm','Web tự lưu theo trình duyệt. Bấm biểu tượng tải xuống hoặc Ctrl + S để lấy tệp .py. Xóa dữ liệu trình duyệt cũng xóa bài đã lưu.'],
     ['Di chuyển bằng bàn phím','Trong vùng mã, Tab thụt lề. Bấm Esc rồi Tab để chuyển đến điều khiển kế tiếp.']

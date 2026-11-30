@@ -24,7 +24,7 @@ Cập nhật ngày 30/11/2026. AT Python là phòng thực hành Python bằng t
 | Nhập liệu | Dùng `input()` trực tiếp trong Terminal trên trình duyệt hỗ trợ JSPI, hoặc chuẩn bị sẵn các dòng trong thẻ **Đầu vào**. `Ctrl+D` báo hết đầu vào. |
 | Tệp và lưu bài | Tạo, đổi tên, xóa, tải xuống hoặc nhập tệp `.py`. Bài được tự lưu trên thiết bị. Trong **Gói và tệp**, chọn những tệp khác trong bài mà chương trình được phép import. |
 | Bài mẫu | Tám bài có thể tìm theo tên, chủ đề và mô tả. Bao gồm chào hỏi, Fibonacci, kim tự tháp sao, nhập liệu, trung bình, số nguyên tố, đếm từ và phương trình bậc nhất. |
-| Đoán kết quả | Nhập dự đoán rồi chạy bài. Terminal so đầu ra chuẩn theo dòng và hiển thị vị trí khác đầu tiên. Quy tắc so sánh ở `src/prediction.js`. |
+| Gọi tắt lệnh | Lưu và sửa đoạn Python theo tên như `/bien-a`. Gõ tên rồi nhấn Tab hoặc chọn Chèn trong danh sách theo thứ tự tiếng Việt. Lệnh được lưu tại từng địa chỉ web trong IndexedDB. |
 | Sắp xếp bài | Enter xác nhận tạo tệp. Tạo thư mục từ thanh bên, kéo tệp để sắp xếp hoặc dùng **⋯ → Di chuyển**. Thư mục, thứ tự và bài cũ cùng lưu dưới khóa workspace hiện hành. |
 | Chụp và đổi cỡ chữ | Máy ảnh lấy toàn bộ mã, gồm dòng đang gấp, và có thể kèm toàn bộ kết quả cùng đồ thị ở Terminal. Ảnh dài được chia trang và tải chung thành ZIP. Toán tử `!=` giữ nguyên hai ký tự. Hai nút kính lúp chỉnh cỡ chữ từ 70% đến 200%. |
 | Thư viện và đồ thị | Đi kèm NumPy, SymPy, SciPy, pandas, Matplotlib, mpmath và micropip. Xem hình Matplotlib trong giao diện và tải PNG. Có thể bật Internet riêng cho bài để nạp gói tương thích. |
@@ -45,6 +45,7 @@ Bản local, Pages và Vercel lưu bài theo từng địa chỉ. Khi muốn chu
 | Thư viện, quyền và import giữa các tệp | `scripts/runtime.mjs`, `public/package-loader.js`, `public/workspace-imports.py`, `public/install-packages.py`, `src/run-permissions.js` |
 | Bài mẫu, lưu bài, xuất notebook | `src/examples.js`, `src/storage.js`, `src/notebook.js` |
 | Kéo thả, chụp PNG, thu phóng | `src/file-tree.js`, `src/code-capture.js`, `src/editor-tools.js`, hộp thoại trong `src/main.js` |
+| Gọi tắt lệnh | `src/snippet-store.js` lưu lệnh, `src/snippet-dialog.js` quản lý danh sách, `src/snippet-editor.js` nhận tên gọi và chèn mã trong CodeMirror. |
 | Tăng tốc lần đầu | `scripts/bytecode.py` dựng bộ đệm từ wheel đã xác minh. `src/main.js` yêu cầu chuẩn bị bộ chạy và các gói nội bộ đầu bài. `public/package-loader.js` nạp nhiều gói trong một đợt. |
 | Hình nền, kích thước, hiệu ứng, đồ thị | `src/appearance*.js`, `src/background-*.js`, `src/pane-sizing.js`, `src/pointer-effects.js`, `src/plots.js`, `src/matplotlib-backend.py` |
 | Build và phát hành | `package.json`, `package-lock.json`, `vite.config.js`, `vercel.json`, `scripts/serve.mjs` |

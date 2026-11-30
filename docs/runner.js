@@ -234,7 +234,7 @@ _ok
     for (const path of ['/tmp',folder]) fs.unmount(path)
     fs.chdir(folder)
     flush()
-    post({type:'done',ok,truncated,reusable:scope.get('_reusable'),ms:performance.now()-execTime})
+    post({type:'done',ok,reusable:scope.get('_reusable'),ms:performance.now()-execTime})
   } catch (err) {
     flush()
     post({type:'failure',message: String(err.message || err),ms:performance.now()-start})

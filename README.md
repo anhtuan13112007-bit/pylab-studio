@@ -36,11 +36,11 @@ Mở địa chỉ máy chủ in ra, mặc định là `http://127.0.0.1:4173`. M
 | Thanh trên | Bấm mũi tên **⌃** ở góc phải để thu thanh có nút **Hình nền** lên trên. Bấm mũi tên **⌄** ở mép trên để mở lại. Nút dùng được bằng chuột, cảm ứng hoặc phím Tab rồi Enter. Trình duyệt nhớ lựa chọn sau khi tải lại, riêng cho từng địa chỉ web. |
 | Thanh bên | Dấu `+` mở ô tên tệp. Nhấn **Enter** để tạo. Biểu tượng thư mục có dấu `+` tạo thư mục làm việc. Kéo tệp tới vị trí mới hoặc mở **⋯ → Di chuyển**. Có thể đổi tên, xóa tệp và nhập tệp UTF-8 `.py` tối đa 1 MB. |
 | Cỡ chữ mã | Dùng hai nút kính lúp ở chân khung mã để chỉnh từ 70% đến 200%. Bấm số phần trăm để về 100%. Trình duyệt nhớ mức đã chọn. |
+| Gọi tắt lệnh | Lưu đoạn Python một hoặc nhiều dòng dưới tên bắt đầu bằng `/`. Gõ tên trên một dòng rồi nhấn **Tab** để chèn. Nút **Gọi tắt lệnh** mở danh sách theo bảng chữ cái tiếng Việt để tìm, chèn, sửa hoặc xóa. |
 | Chụp mã Python | Bấm nút máy ảnh rồi **Tải ảnh PNG** để lấy toàn bộ tệp, kể cả dòng đang gấp hoặc ngoài vùng cuộn. Dòng dài tự xuống hàng trong ảnh. Bật **Chụp kèm toàn bộ Terminal** để lấy cả lệnh, kết quả đã lưu và đồ thị. Bài rất dài được chia thành các trang PNG đánh số trong một tệp ZIP. |
 | Trình soạn thảo | Tô màu cú pháp, đánh số dòng, thụt lề 4 dấu cách, đánh dấu cặp ngoặc, gấp khối, tìm trong mã và hoàn tác. Toán tử `!=` hiển thị bằng hai ký tự trong khung mã và ảnh xuất. |
 | Bàn làm việc | Trong chế độ mặc định, web chuẩn bị Python và các thư viện đi kèm khi bạn mở hoặc sửa bài. Nút **Chạy mã** chạy nội dung tệp. Nút **Dừng** kết thúc cả bộ chạy, kể cả khi mã lặp vô hạn. |
 | Terminal | Xem lệnh chạy, kết quả, lỗi và thời gian thực thi sau khi nạp Python. Traceback hiển thị tên tệp và số dòng. Nút thùng rác xóa phần hiển thị. Đầu ra giới hạn 65.536 ký tự để bảo vệ độ phản hồi. |
-| Đoán kết quả | Bấm **Đoán kết quả**, nhập các dòng bạn nghĩ chương trình sẽ in rồi chọn **Chạy và đối chiếu**. Terminal báo đoán đúng hoặc hiện dòng khác đầu tiên cùng cả hai giá trị. |
 | Đầu vào | Tệp mới nhận dữ liệu trực tiếp trong Terminal. Gõ một dòng tại dấu nhắc rồi bấm Enter. Dùng Ctrl+D hoặc nút EOF để báo kết thúc luồng nhập. Thẻ Đầu vào cho phép chuyển sang dữ liệu soạn sẵn để chạy lại một bộ test. Tệp cũ có sẵn dữ liệu vẫn dùng chế độ soạn sẵn. |
 | Hình nền | Mở **Hình nền** trên thanh trên cùng. Chọn ảnh hoặc **Video từ máy** (MP4/WebM, hỗ trợ 4K), xem trước rồi bấm **Lưu giao diện**. Hai thanh trượt chỉnh riêng độ trong suốt của trình soạn thảo và Terminal. Có thể tạm dừng video ngay trên thanh trên. |
 | Tệp và mô-đun | Mặc định, thư mục bài chỉ có tệp đang chạy. Trong **Gói và tệp**, đánh dấu mô-đun bạn muốn bài này được đọc rồi bấm **Lưu**. Mỗi lần chạy có thư mục bài và thư mục tạm mới. |
@@ -55,11 +55,13 @@ Kéo tay nắm có vạch chéo ở chân trình soạn thảo hoặc Terminal �
 
 Khi dùng ảnh hoặc video ở chế độ sáng và đặt **độ trong suốt của trình soạn thảo từ 50%**, chữ thường, số dòng và màu cú pháp chuyển sang tông sáng. Bóng tối mảnh quanh chữ giúp đọc mã khi video chuyển từ cảnh tối sang cảnh sáng. Bạn có thể thử trực tiếp bằng thanh trượt trong **Hình nền**.
 
-### Thử đoán kết quả trước khi chạy
+### Lưu và gọi lại một đoạn mã
 
-Với bài `for i in range(3): print(i * i)`, hãy bấm **Đoán kết quả**, nhập `0`, `1`, `4` trên ba dòng rồi chọn **Chạy và đối chiếu**. Thử đổi dòng thứ ba thành `9` để xem Terminal chỉ ra điểm khác biệt. Bạn có thể mở lại **Đoán kết quả** để sửa câu trả lời của tệp trong phiên hiện tại.
+1. Mở **Gọi tắt lệnh** cạnh nút **Chạy mã**. Thử lệnh mẫu `/bien-a`, hoặc bấm **Tạo lệnh** để thêm lệnh riêng.
+2. Nhập tên, chẳng hạn `/in-binh-phuong`, và đoạn mã muốn lưu. Bạn cũng có thể bôi đen mã trong trình soạn thảo trước khi chọn **Tạo lệnh** để điền sẵn đoạn đó.
+3. Gõ tên gọi trên một dòng riêng rồi nhấn **Tab**. Khi gõ một phần tên, bạn có thể chọn một gợi ý. Trên điện thoại, chạm **Chèn** trong danh sách. Đoạn mã nhiều dòng được chèn theo mức thụt lề tại con trỏ. Dùng **Ctrl+Z** để hoàn tác.
 
-Web đối chiếu văn bản chương trình ghi ra đầu ra chuẩn, kể cả lời nhắc của `input()`. Dữ liệu gõ vào, thông báo lỗi và đồ thị được hiển thị riêng. Chữ hoa, chữ thường, khoảng trắng và dòng trống đều có ý nghĩa. Bạn có thể bỏ lần xuống dòng cuối. Khi bài gặp lỗi, bị dừng hoặc đầu ra vượt giới hạn của Terminal, web hiển thị lý do chưa thể đối chiếu.
+Ví dụ, `/bien-a` chèn `a=int(input("nhập a:"))`. Tên gọi có thể dùng tiếng Việt có dấu, chữ số, dấu gạch ngang và gạch dưới. Web xem chữ hoa và chữ thường trong tên là tương đương. Bạn dùng chung các lệnh cho mọi tệp tại cùng địa chỉ web. Danh sách được lưu bằng IndexedDB trong trình duyệt, không đặt giới hạn số lượng lệnh. Dung lượng thực tế phụ thuộc bộ nhớ trình duyệt. Local, GitHub Pages và Vercel có danh sách riêng.
 
 ### Sắp xếp bài theo thư mục
 

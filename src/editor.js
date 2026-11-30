@@ -7,6 +7,7 @@ import { indentUnit, HighlightStyle, LanguageSupport, syntaxHighlighting } from 
 import { styleTags, tags as t } from '@lezer/highlight'
 import { lintGutter, linter } from '@codemirror/lint'
 import { checkPython } from './python-diagnostics.js'
+import {aliasAt, expandAlias, insertCode, snippetCompletions} from './snippet-editor.js'
 
 const basePython = python()
 export const pythonSupport = new LanguageSupport(basePython.language.configure({props: [styleTags({
@@ -64,8 +65,10 @@ const selectionTextColors = EditorView.decorations.compute(['selection'], state 
     .map(range => selectedText.range(range.from, range.to)))
 )
 
-export function createEditor(parent, doc, onChange, onCursor, run) {
+export function createEditor(parent, doc, onChange, onCursor, run, snippets) {
   const extensions = [
+    keymap.of([{key:'Tab',run:view => expandAlias(view,snippets)}]),
+    pythonSupport.language.data.of({autocomplete:context => snippetCompletions(snippets,context)}),
     keymap.of(['Mod-b','Mod-Enter'].map(key=>({key,run:()=>{run();return true}}))),
     basicSetup, pythonSupport, syntaxHighlighting(colors), selectionTextColors, keymap.of([indentWithTab]), indentUnit.of('    '),
     linter(checkPython, {delay:550, autoPanel:true}), lintGutter(),
@@ -85,6 +88,12 @@ export function createEditor(parent, doc, onChange, onCursor, run) {
   const view = new EditorView({state:state(doc),parent})
   return {
     open(text) { view.setState(state(text)); onCursor(1,1) },
+    selection() {const {from,to} = view.state.selection.main; return view.state.sliceDoc(from,to)},
+    insertSnippet(code) {
+      const range = aliasAt(view.state,view.state.selection.main.head) ?? view.state.selection.main
+      insertCode(view,code,range.from,range.to)
+      view.focus()
+    },
     focus() { view.focus() },
     measure() { view.requestMeasure() }
   }

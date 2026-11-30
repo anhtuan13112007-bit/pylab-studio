@@ -55,12 +55,6 @@ async function appendTerminal(sheet) {
       }
     }
   }
-  const result = document.getElementById('prediction-result')
-  if (!result.hidden) {
-    for (const part of result.querySelectorAll('strong,dt,dd')) {
-      sheet.append(element('div','capture-term capture-output',part.textContent))
-    }
-  }
   await Promise.all(images)
 }
 
