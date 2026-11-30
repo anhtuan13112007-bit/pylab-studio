@@ -176,6 +176,12 @@ body{isolation:isolate}
 #file-list [data-drop=after] {box-shadow:inset 0 -2px var(--green)}
 #file-list [data-drop=inside] {background:var(--active);outline:1px dashed var(--green);outline-offset:-2px}
 .workspace-fields {display:grid;gap:12px}
+.prediction-input {width:100%;min-width:0;resize:vertical;border:1px solid var(--border);border-radius:7px;padding:10px;background:var(--surface);color:var(--ink);font:.9rem/1.5 var(--mono)}
+#prediction-result {margin-top:14px;padding:10px 12px;background:#22382a;border-left:3px solid #bad994;color:#edf4ea;border-radius:4px;font-size:.9rem}
+#prediction-result dl {margin:8px 0 0}
+#prediction-result dt {font-size:.8rem;color:#c6dbba}
+#prediction-result dd {margin:2px 0 6px;font-family:var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:8rem;overflow:auto}
+@media(max-width:600px){#workspace .section-head,.run-tools{flex-wrap:wrap;gap:7px}}
 .workspace-fields p {margin:0;color:var(--muted);font-size:.9rem}
 .workspace-fields select {width:100%;min-width:0}
 .workspace-fields .move-error:empty {display:none}

@@ -6,10 +6,20 @@ import { highlightTree } from '@lezer/highlight'
 import { colors, pythonSupport, suggestedPackages } from '../src/editor.js'
 import { starter, examples } from '../src/examples.js'
 import { hint, lintOptions } from '../src/python-lint-rules.js'
+import {comparePrediction} from '../src/prediction.js'
 import { readWorkspace, writeWorkspace, moveFile, filesIn } from '../src/storage.js'
 
 initSync({ module: readFileSync(new URL('../node_modules/@astral-sh/ruff-wasm-web/ruff_wasm_bg.wasm', import.meta.url)) })
 const checker = new Workspace(lintOptions, PositionEncoding.Utf16)
+
+test('Đối chiếu dự đoán theo dòng, giữ khoảng trắng và phân biệt dòng trống với hết kết quả', () => {
+  assert.equal(comparePrediction('0\r\n1\r\n4','0\n1\n4\n'),null)
+  assert.equal(comparePrediction('',''),null)
+  assert.deepEqual(comparePrediction('0\n1\n9','0\n1\n4\n'),{line:3,expected:'9',actual:'4'})
+  assert.deepEqual(comparePrediction('a ','a'),{line:1,expected:'a ',actual:'a'})
+  assert.deepEqual(comparePrediction('','\n'),{line:1,expected:undefined,actual:''})
+  assert.deepEqual(comparePrediction('a\n\n','a\n'),{line:2,expected:'',actual:undefined})
+})
 
 test('Chuẩn bị đúng gói đi kèm từ dòng import, kể cả nhiều tên và tệp cục bộ', () => {
   const code = [

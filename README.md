@@ -40,6 +40,7 @@ Mở địa chỉ máy chủ in ra, mặc định là `http://127.0.0.1:4173`. M
 | Trình soạn thảo | Tô màu cú pháp, đánh số dòng, thụt lề 4 dấu cách, đánh dấu cặp ngoặc, gấp khối, tìm trong mã và hoàn tác. Toán tử `!=` hiển thị bằng hai ký tự trong khung mã và ảnh xuất. |
 | Bàn làm việc | Trong chế độ mặc định, web chuẩn bị Python và các thư viện đi kèm khi bạn mở hoặc sửa bài. Nút **Chạy mã** chạy nội dung tệp. Nút **Dừng** kết thúc cả bộ chạy, kể cả khi mã lặp vô hạn. |
 | Terminal | Xem lệnh chạy, kết quả, lỗi và thời gian thực thi sau khi nạp Python. Traceback hiển thị tên tệp và số dòng. Nút thùng rác xóa phần hiển thị. Đầu ra giới hạn 65.536 ký tự để bảo vệ độ phản hồi. |
+| Đoán kết quả | Bấm **Đoán kết quả**, nhập các dòng bạn nghĩ chương trình sẽ in rồi chọn **Chạy và đối chiếu**. Terminal báo đoán đúng hoặc hiện dòng khác đầu tiên cùng cả hai giá trị. |
 | Đầu vào | Tệp mới nhận dữ liệu trực tiếp trong Terminal. Gõ một dòng tại dấu nhắc rồi bấm Enter. Dùng Ctrl+D hoặc nút EOF để báo kết thúc luồng nhập. Thẻ Đầu vào cho phép chuyển sang dữ liệu soạn sẵn để chạy lại một bộ test. Tệp cũ có sẵn dữ liệu vẫn dùng chế độ soạn sẵn. |
 | Hình nền | Mở **Hình nền** trên thanh trên cùng. Chọn ảnh hoặc **Video từ máy** (MP4/WebM, hỗ trợ 4K), xem trước rồi bấm **Lưu giao diện**. Hai thanh trượt chỉnh riêng độ trong suốt của trình soạn thảo và Terminal. Có thể tạm dừng video ngay trên thanh trên. |
 | Tệp và mô-đun | Mặc định, thư mục bài chỉ có tệp đang chạy. Trong **Gói và tệp**, đánh dấu mô-đun bạn muốn bài này được đọc rồi bấm **Lưu**. Mỗi lần chạy có thư mục bài và thư mục tạm mới. |
@@ -53,6 +54,12 @@ Kéo tay nắm có vạch chéo ở chân trình soạn thảo hoặc Terminal �
 Ở chế độ sáng, video nền hiển thị nguyên màu. Vào **Hình nền** để tùy chỉnh độ trong suốt của từng khung. Khi bôi đen mã, chữ và nền vùng chọn dùng một cặp màu tương phản theo giao diện sáng hoặc tối. Trình soạn thảo và Terminal dùng màu mặc định cho các thao tác chuột. Hiệu ứng neon ở các khu vực còn lại tuân theo cài đặt giảm chuyển động của thiết bị.
 
 Khi dùng ảnh hoặc video ở chế độ sáng và đặt **độ trong suốt của trình soạn thảo từ 50%**, chữ thường, số dòng và màu cú pháp chuyển sang tông sáng. Bóng tối mảnh quanh chữ giúp đọc mã khi video chuyển từ cảnh tối sang cảnh sáng. Bạn có thể thử trực tiếp bằng thanh trượt trong **Hình nền**.
+
+### Thử đoán kết quả trước khi chạy
+
+Với bài `for i in range(3): print(i * i)`, hãy bấm **Đoán kết quả**, nhập `0`, `1`, `4` trên ba dòng rồi chọn **Chạy và đối chiếu**. Thử đổi dòng thứ ba thành `9` để xem Terminal chỉ ra điểm khác biệt. Bạn có thể mở lại **Đoán kết quả** để sửa câu trả lời của tệp trong phiên hiện tại.
+
+Web đối chiếu văn bản chương trình ghi ra đầu ra chuẩn, kể cả lời nhắc của `input()`. Dữ liệu gõ vào, thông báo lỗi và đồ thị được hiển thị riêng. Chữ hoa, chữ thường, khoảng trắng và dòng trống đều có ý nghĩa. Bạn có thể bỏ lần xuống dòng cuối. Khi bài gặp lỗi, bị dừng hoặc đầu ra vượt giới hạn của Terminal, web hiển thị lý do chưa thể đối chiếu.
 
 ### Sắp xếp bài theo thư mục
 

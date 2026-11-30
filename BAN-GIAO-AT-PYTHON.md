@@ -24,6 +24,7 @@ Cập nhật ngày 30/11/2026. AT Python là phòng thực hành Python bằng t
 | Nhập liệu | Dùng `input()` trực tiếp trong Terminal trên trình duyệt hỗ trợ JSPI, hoặc chuẩn bị sẵn các dòng trong thẻ **Đầu vào**. `Ctrl+D` báo hết đầu vào. |
 | Tệp và lưu bài | Tạo, đổi tên, xóa, tải xuống hoặc nhập tệp `.py`. Bài được tự lưu trên thiết bị. Trong **Gói và tệp**, chọn những tệp khác trong bài mà chương trình được phép import. |
 | Bài mẫu | Tám bài có thể tìm theo tên, chủ đề và mô tả. Bao gồm chào hỏi, Fibonacci, kim tự tháp sao, nhập liệu, trung bình, số nguyên tố, đếm từ và phương trình bậc nhất. |
+| Đoán kết quả | Nhập dự đoán rồi chạy bài. Terminal so đầu ra chuẩn theo dòng và hiển thị vị trí khác đầu tiên. Quy tắc so sánh ở `src/prediction.js`. |
 | Sắp xếp bài | Enter xác nhận tạo tệp. Tạo thư mục từ thanh bên, kéo tệp để sắp xếp hoặc dùng **⋯ → Di chuyển**. Thư mục, thứ tự và bài cũ cùng lưu dưới khóa workspace hiện hành. |
 | Chụp và đổi cỡ chữ | Máy ảnh lấy toàn bộ mã, gồm dòng đang gấp, và có thể kèm toàn bộ kết quả cùng đồ thị ở Terminal. Ảnh dài được chia trang và tải chung thành ZIP. Toán tử `!=` giữ nguyên hai ký tự. Hai nút kính lúp chỉnh cỡ chữ từ 70% đến 200%. |
 | Thư viện và đồ thị | Đi kèm NumPy, SymPy, SciPy, pandas, Matplotlib, mpmath và micropip. Xem hình Matplotlib trong giao diện và tải PNG. Có thể bật Internet riêng cho bài để nạp gói tương thích. |
