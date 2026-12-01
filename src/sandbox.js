@@ -10,16 +10,17 @@ async function readAsset(path) {
   return response.text()
 }
 async function loadSetup() {
-  const [scripts, catalog, lock, scanner, installer] = await Promise.all([
-    Promise.all(['runtime/pyodide.js','runtime/pyodide.asm.js','package-loader.js?protocol=3','runner.js?protocol=3'].map(readAsset)),
+  const [scripts, catalog, lockText, scanner, installer] = await Promise.all([
+    Promise.all(['runtime/pyodide.js','runtime/pyodide.asm.js','package-loader.js?protocol=3','runner.js?protocol=4'].map(readAsset)),
     readAsset('runtime/package-sources.json').then(JSON.parse),
-    readAsset('runtime/pyodide-lock.json').then(JSON.parse),
+    readAsset('runtime/pyodide-lock.json'),
     readAsset('workspace-imports.py'), readAsset('install-packages.py?protocol=3')
   ])
+  const {packages} = JSON.parse(lockText)
   const assets = new Map(core.map(name => [name, {url:local('runtime/' + name)}]))
   const remote = new Set(catalog.remoteFiles)
   const bytecode = catalog.bytecode || {}
-  for (const [name, entry] of [...Object.entries(lock.packages), ...Object.entries(bytecode)]) {
+  for (const [name, entry] of [...Object.entries(packages), ...Object.entries(bytecode)]) {
     if (name.endsWith('-tests')) continue
     const file = entry.file_name
     const online = remote.has(file)
@@ -27,7 +28,7 @@ async function loadSetup() {
     assets.set(file, {url:new URL(file, online ? cdn : local('runtime/')), online,
                        integrity:'sha256-' + btoa(String.fromCharCode(...digest))})
   }
-  return {source:scripts.join('\n;\n'), assets, imports:catalog.imports, bytecode, scanner, installer}
+  return {source:scripts.join('\n;\n'), assets, imports:catalog.imports, bytecode, packages, lockText, scanner, installer}
 }
 let session
 const idleTimeout = 10 * 60 * 1000
@@ -96,9 +97,33 @@ export function startSandbox(key, job, onMessage, onError) {
   const timer = setTimeout(() => onError('Hết thời gian khởi động bộ chạy.'), 90000)
   let sent = 0
   const served = new Set()
+  const pending = new Map()
+  async function download(asset) {
+    const response = await fetch(asset.url, {integrity:asset.integrity || '', signal:abort.signal,
+      credentials:'omit', redirect:'error', referrerPolicy:'no-referrer'})
+    if (!response.ok) throw Error('Không tải được gói đã chọn.')
+    return response.arrayBuffer()
+  }
+  function prefetch(name, asset) {
+    if (asset && !asset.online && !pending.has(name))
+      pending.set(name,download(asset).catch(() => null))
+  }
+  // Overlap the two mandatory binaries with frame, catalog and worker startup.
+  if (!warm) for (const name of ['pyodide.asm.wasm','python_stdlib.zip']) {
+    prefetch(name,{url:local('runtime/'+name)})
+  }
   async function start() {
-    const {assets, imports, bytecode, scanner, installer} = await setup
+    const {assets, imports, bytecode, packages, lockText, scanner, installer} = await setup
     if (abort.signal.aborted) return
+    function preloadPackage(name) {
+      const pkg = packages[name]
+      if (!pkg || pending.has(pkg.file_name) || assets.get(pkg.file_name)?.online) return
+      prefetch(pkg.file_name,assets.get(pkg.file_name))
+      const cache = bytecode[name]?.file_name
+      if (cache) prefetch(cache,assets.get(cache))
+      for (const dep of pkg.depends) preloadPackage(dep)
+    }
+    if (!warm) for (const name of job.packages ?? []) preloadPackage(name)
     port1.onmessage = async ({data}) => {
       if (!data || abort.signal.aborted) return
       if (data.type !== 'asset') {
@@ -113,10 +138,9 @@ export function startSandbox(key, job, onMessage, onError) {
           throw Error('Tài nguyên chưa được cho phép. Kiểm tra mục Gói và tệp.')
         }
         served.add(data.name)
-        const response = await fetch(asset.url, {integrity:asset.integrity || '', signal:abort.signal,
-          credentials:'omit', redirect:'error', referrerPolicy:'no-referrer'})
-        if (!response.ok) throw Error('Không tải được gói đã chọn.')
-        const bytes = await response.arrayBuffer()
+        const bytes = data.name === 'pyodide-lock.json' ? new TextEncoder().encode(lockText).buffer
+          : (await pending.get(data.name)) ?? await download(asset)
+        pending.delete(data.name)
         sent += bytes.byteLength
         if (sent > 256 * 1024 * 1024) throw Error('Gói vượt dung lượng cho phép cho một lần chạy.')
         port1.postMessage({type:'asset',name:data.name,bytes},[bytes])
@@ -128,7 +152,7 @@ export function startSandbox(key, job, onMessage, onError) {
   }
   start().catch(error => {if (!abort.signal.aborted) onError(error.message)})
   function finishRun() {
-    clearTimeout(timer);clearTimeout(executionTimer);abort.abort();port1.close();port2.close()
+    clearTimeout(timer);clearTimeout(executionTimer);abort.abort();pending.clear();port1.close();port2.close()
     current.onError = null
   }
   return {

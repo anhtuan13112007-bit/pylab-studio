@@ -155,7 +155,7 @@ function route() {
     if(btn.dataset.route===view)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')
   }
   if(view==='library')setFocusMode(false)
-  closeMenu(); editor.measure(); window.scrollTo(0,0); schedulePreparation()
+  closeMenu(); editor.measure(); window.scrollTo(0,0); schedulePreparation(0)
 }
 function navigate(page) { if(location.hash==='#'+page)route();else location.hash=page }
 all('[data-route]').forEach(btn=>{btn.onclick=()=>navigate(btn.dataset.route)})
@@ -428,10 +428,10 @@ function discardPythonSession() {
 function sessionKey(entry,access,requirements,files) {
   return JSON.stringify([entry.id,entry.name,access.online,requirements,access.sharedIds,files.map(f=>f.name)])
 }
-function schedulePreparation() {
+function schedulePreparation(delay = 350) {
   clearTimeout(prepareTimer)
   if (task || ranInSession || view !== 'studio' || document.hidden) return
-  prepareTimer = setTimeout(prepareCurrent,350)
+  prepareTimer = setTimeout(prepareCurrent,delay)
 }
 function prepareCurrent() {
   if (preparation || task || ranInSession || view !== 'studio' || document.hidden) return
@@ -479,9 +479,10 @@ async function runOrStop() {
       finish();status('Lỗi bộ chạy','error');appendOutput(String(message).slice(0,1600),true)
     }
     const key=sessionKey(entry,access,job.requirements,job.files)
+    if (!ranInSession && !access.online) job.packages = suggestedPackages(job.files)
     clearTimeout(prepareTimer)
     if (preparedPackages.length) {
-      const stillNeeded = suggestedPackages(job.files)
+      const stillNeeded = job.packages ?? suggestedPackages(job.files)
       if (preparedPackages.some(name => !stillNeeded.includes(name))) discardPythonSession()
       preparedPackages = []
     }
@@ -578,19 +579,34 @@ $('packages').onclick=()=>{
 }
 $('help').onclick=()=>{
   closeMenu()
-  const list=elem('dl')
+  const guide=elem('table','feature-guide')
+  guide.setAttribute('aria-label','Tra cứu chức năng AT Python')
+  const head=guide.createTHead().insertRow()
+  for (const label of ['Chức năng','Cách dùng']) {
+    const th=elem('th','',label); th.scope='col'; head.append(th)
+  }
+  const body=guide.createTBody()
   for(const [title,text] of [
-    ['Chạy chương trình','Dùng Ctrl+B hoặc Ctrl+Enter để chạy hoặc dừng (⌘ trên Mac). Ctrl+S tải tệp .py.'],
+    ['Tạo lệnh gọi tắt','Bôi đen một hoặc nhiều dòng Python. Mở Gọi tắt lệnh → Tạo lệnh, đặt tên rồi chọn Lưu lệnh. Bạn cũng có thể nhập đoạn mã trực tiếp. Ví dụ, lưu print(1) với tên /In và print(2) với tên /in. Hai tên gọi này chèn hai đoạn mã khác nhau.'],
+    ['Chèn lệnh vào mã','Gõ tên trên một dòng riêng rồi nhấn Tab. Ví dụ, /bien-a chèn a=int(input("nhập a:")). Gõ một phần tên rồi dùng ↑, ↓ và Enter để chọn gợi ý. Trên điện thoại, chạm Chèn cạnh tên lệnh. Đoạn nhiều dòng giữ mức thụt lề tại con trỏ. Ctrl+Z hoàn tác lần chèn.'],
+    ['Lệnh yêu thích','Chạm ☆ cạnh tên để bật ★. Trong trình soạn thảo, gõ / ở đầu một dòng để thấy lệnh có sao trước. Gõ tiếp để lọc theo đúng chữ hoa, thường. Chạm ★ trong thư viện để bỏ yêu thích.'],
+    ['Tra cứu và sửa lệnh','Danh sách có vạch phân nhóm A–Z theo chữ đầu sau dấu /. /anh và /Anh cùng ở A, /Đếm ở D. Tên bắt đầu bằng số hoặc ký hiệu vào nhóm # cuối danh sách. Nhập đúng kiểu chữ vào ô tìm. Chọn Sửa để đổi tên, đổi mã hoặc xóa lệnh. Mọi tệp trên cùng địa chỉ web dùng chung danh sách.'],
+    ['Chạy và dừng','Chọn Chạy mã, Ctrl+B hoặc Ctrl+Enter (⌘ trên Mac). Khi mở bài, web bắt đầu tải các phần của Python song song và chuẩn bị thư viện đi kèm thấy ở đầu mã. Bạn có thể chạy ngay. Lần đầu còn phụ thuộc tốc độ mạng và thiết bị. Chọn Dừng để kết thúc cả phiên.'],
+    ['Đọc Terminal','Kết quả print() và thông báo lỗi xuất hiện ở bên phải hoặc bên dưới mã. Khi có lỗi, xem tên tệp và số dòng trong traceback. Số giây ở chân Terminal tính từ lúc bắt đầu thực thi, sau bước nạp môi trường. Nút thùng rác xóa nội dung đang hiển thị.'],
+    ['Hình nền và chế độ sáng','Mở Hình nền → Nền toàn trang → Ảnh của tôi, chọn ảnh rồi bấm Lưu giao diện. Ảnh giữ nguyên màu ở chế độ sáng. Muốn thấy rõ ảnh xuyên qua vùng mã hoặc Terminal, kéo thanh Độ trong suốt tương ứng về 100%. Nút mặt trời hoặc mặt trăng đổi chế độ sáng, tối.'],
     ['Kích thước hai khung','Kéo góc có vạch chéo dưới mỗi khung, hoặc bấm vào góc đó để chỉnh chiều rộng và chiều cao. Khi hai khung nằm cạnh nhau, chúng chia sẻ chiều rộng. Chọn Mặc định trong hộp kích thước để đặt lại.'],
     ['Nhập dữ liệu','Khi input() chờ, gõ trong Terminal rồi nhấn Enter. Ctrl+D hoặc EOF kết thúc đầu vào. Trong thẻ Đầu vào có thể chọn dùng các dòng soạn sẵn.'],
     ['Tệp và thư mục','Dấu + mở ô đặt tên tệp. Nhấn Enter để tạo. Biểu tượng thư mục có dấu + tạo thư mục. Kéo tệp lên hoặc xuống, thả vào tên thư mục hoặc vào Ngoài thư mục. Bạn cũng có thể chọn ⋯ → Di chuyển để chọn thư mục và vị trí.'],
     ['Dùng mô-đun','Trong Gói và tệp, đánh dấu các mô-đun cần import. Mỗi mô-đun được chọn cần có tên tệp riêng cho lần chạy.'],
-    ['Gọi tắt lệnh','Bôi đen đoạn mã rồi mở Gọi tắt lệnh → Tạo lệnh để đặt tên, hoặc nhập mã trực tiếp. Gõ tên như /bien-a trên một dòng rồi nhấn Tab. Trên điện thoại, dùng nút Chèn trong danh sách.'],
     ['Cỡ chữ và ảnh chụp','Dùng hai nút kính lúp dưới khung mã để đổi cỡ chữ. Bấm vào phần trăm để về 100%. Nút máy ảnh chụp toàn bộ tệp và có thể chụp kèm toàn bộ Terminal.'],
-    ['Giữ bài làm','Web tự lưu theo trình duyệt. Bấm biểu tượng tải xuống hoặc Ctrl + S để lấy tệp .py. Xóa dữ liệu trình duyệt cũng xóa bài đã lưu.'],
+    ['Giữ bài làm','Web tự lưu tại địa chỉ đang mở. Local, GitHub Pages và Vercel có bài và lệnh yêu thích riêng. Bấm biểu tượng tải xuống hoặc Ctrl+S để lấy mã của tệp .py.'],
+    ['Thư viện mẫu','Mở Thư viện mẫu ở thanh bên, tìm bài theo tên hoặc chủ đề rồi mở trong trình soạn thảo. Chọn lại cùng bài để tiếp tục bản bạn đã sửa.'],
     ['Di chuyển bằng bàn phím','Trong vùng mã, Tab thụt lề. Bấm Esc rồi Tab để chuyển đến điều khiển kế tiếp.']
-  ])list.append(elem('dt','',title),elem('dd','',text))
-  dialog('Hướng dẫn sử dụng',list,[['cancel','Đã hiểu','primary']],null)
+  ]) {
+    const row=body.insertRow(), label=elem('th','',title)
+    label.scope='row'; row.append(label,elem('td','',text))
+  }
+  dialog('Hướng dẫn sử dụng',guide,[['cancel','Đã hiểu','primary']],null)
 }
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return
@@ -604,5 +620,5 @@ showFiles();$('stdin').value=current().stdin||'';tab(false);route();runButton(fa
 persist()
 // Only the shipped starter is run automatically. Returning work stays editable until Run.
 if(view==='studio' && current().id==='main' && current().code===starter.code && workspace.files.length===1 && !workspace.requirements.trim())runOrStop()
-else schedulePreparation()
+else schedulePreparation(0)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedulePreparation()})

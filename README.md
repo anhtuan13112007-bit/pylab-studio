@@ -36,7 +36,7 @@ Mở địa chỉ máy chủ in ra, mặc định là `http://127.0.0.1:4173`. M
 | Thanh trên | Bấm mũi tên **⌃** ở góc phải để thu thanh có nút **Hình nền** lên trên. Bấm mũi tên **⌄** ở mép trên để mở lại. Nút dùng được bằng chuột, cảm ứng hoặc phím Tab rồi Enter. Trình duyệt nhớ lựa chọn sau khi tải lại, riêng cho từng địa chỉ web. |
 | Thanh bên | Dấu `+` mở ô tên tệp. Nhấn **Enter** để tạo. Biểu tượng thư mục có dấu `+` tạo thư mục làm việc. Kéo tệp tới vị trí mới hoặc mở **⋯ → Di chuyển**. Có thể đổi tên, xóa tệp và nhập tệp UTF-8 `.py` tối đa 1 MB. |
 | Cỡ chữ mã | Dùng hai nút kính lúp ở chân khung mã để chỉnh từ 70% đến 200%. Bấm số phần trăm để về 100%. Trình duyệt nhớ mức đã chọn. |
-| Gọi tắt lệnh | Lưu đoạn Python một hoặc nhiều dòng dưới tên bắt đầu bằng `/`. Gõ tên trên một dòng rồi nhấn **Tab** để chèn. Nút **Gọi tắt lệnh** mở danh sách theo bảng chữ cái tiếng Việt để tìm, chèn, sửa hoặc xóa. |
+| Gọi tắt lệnh | Lưu đoạn Python dưới tên phân biệt chữ hoa và thường. Tra cứu theo vạch A–Z, chọn ☆ để đánh dấu yêu thích. Gõ `/` ở đầu dòng để thấy lệnh có sao trước, hoặc gõ đủ tên rồi nhấn **Tab**. |
 | Chụp mã Python | Bấm nút máy ảnh rồi **Tải ảnh PNG** để lấy toàn bộ tệp, kể cả dòng đang gấp hoặc ngoài vùng cuộn. Dòng dài tự xuống hàng trong ảnh. Bật **Chụp kèm toàn bộ Terminal** để lấy cả lệnh, kết quả đã lưu và đồ thị. Bài rất dài được chia thành các trang PNG đánh số trong một tệp ZIP. |
 | Trình soạn thảo | Tô màu cú pháp, đánh số dòng, thụt lề 4 dấu cách, đánh dấu cặp ngoặc, gấp khối, tìm trong mã và hoàn tác. Toán tử `!=` hiển thị bằng hai ký tự trong khung mã và ảnh xuất. |
 | Bàn làm việc | Trong chế độ mặc định, web chuẩn bị Python và các thư viện đi kèm khi bạn mở hoặc sửa bài. Nút **Chạy mã** chạy nội dung tệp. Nút **Dừng** kết thúc cả bộ chạy, kể cả khi mã lặp vô hạn. |
@@ -51,7 +51,7 @@ Trang mở đầu tự chạy bài chào mẫu khi không gian chỉ còn tệp 
 
 Kéo tay nắm có vạch chéo ở chân trình soạn thảo hoặc Terminal để đổi kích thước. Trên máy tính, hai khung chia sẻ chiều rộng và có chiều cao riêng. Khi xếp dọc trên điện thoại, bạn chỉnh được cả hai chiều của từng khung độc lập. Bạn cũng có thể bấm tay nắm (hoặc dùng Tab rồi Enter), chỉnh hai thanh trượt bằng phím mũi tên và chọn **Mặc định** để đặt lại. Trình duyệt nhớ kích thước riêng cho hai kiểu bố cục.
 
-Ở chế độ sáng, video nền hiển thị nguyên màu. Vào **Hình nền** để tùy chỉnh độ trong suốt của từng khung. Khi bôi đen mã, chữ và nền vùng chọn dùng một cặp màu tương phản theo giao diện sáng hoặc tối. Trình soạn thảo và Terminal dùng màu mặc định cho các thao tác chuột. Hiệu ứng neon ở các khu vực còn lại tuân theo cài đặt giảm chuyển động của thiết bị.
+Ở chế độ sáng, cả ảnh và video nền hiển thị nguyên màu. Trong **Hình nền → Nền toàn trang → Ảnh của tôi**, chọn ảnh và bấm **Lưu giao diện**. Hai thanh độ trong suốt điều chỉnh riêng từng khung. Chọn **100%** để thấy trọn màu ảnh xuyên qua khung đó. Khi bôi đen mã, chữ và nền vùng chọn dùng một cặp màu tương phản theo giao diện sáng hoặc tối. Hiệu ứng neon tuân theo cài đặt giảm chuyển động của thiết bị.
 
 Khi dùng ảnh hoặc video ở chế độ sáng và đặt **độ trong suốt của trình soạn thảo từ 50%**, chữ thường, số dòng và màu cú pháp chuyển sang tông sáng. Bóng tối mảnh quanh chữ giúp đọc mã khi video chuyển từ cảnh tối sang cảnh sáng. Bạn có thể thử trực tiếp bằng thanh trượt trong **Hình nền**.
 
@@ -61,7 +61,16 @@ Khi dùng ảnh hoặc video ở chế độ sáng và đặt **độ trong su�
 2. Nhập tên, chẳng hạn `/in-binh-phuong`, và đoạn mã muốn lưu. Bạn cũng có thể bôi đen mã trong trình soạn thảo trước khi chọn **Tạo lệnh** để điền sẵn đoạn đó.
 3. Gõ tên gọi trên một dòng riêng rồi nhấn **Tab**. Khi gõ một phần tên, bạn có thể chọn một gợi ý. Trên điện thoại, chạm **Chèn** trong danh sách. Đoạn mã nhiều dòng được chèn theo mức thụt lề tại con trỏ. Dùng **Ctrl+Z** để hoàn tác.
 
-Ví dụ, `/bien-a` chèn `a=int(input("nhập a:"))`. Tên gọi có thể dùng tiếng Việt có dấu, chữ số, dấu gạch ngang và gạch dưới. Web xem chữ hoa và chữ thường trong tên là tương đương. Bạn dùng chung các lệnh cho mọi tệp tại cùng địa chỉ web. Danh sách được lưu bằng IndexedDB trong trình duyệt, không đặt giới hạn số lượng lệnh. Dung lượng thực tế phụ thuộc bộ nhớ trình duyệt. Local, GitHub Pages và Vercel có danh sách riêng.
+4. Để đánh dấu lệnh hay dùng, bấm **☆** cạnh tên. Ngôi sao chuyển thành **★**. Quay lại vùng mã, gõ một dấu `/` trên dòng trống (có thể đã thụt lề). Nhóm yêu thích xuất hiện đầu danh sách gợi ý. Dùng **↑**, **↓** và **Enter** để chèn hoặc bấm vào tên. Chạm lại **★** để bỏ đánh dấu.
+5. Dùng ô tìm trong **Gọi tắt lệnh** để lọc theo đúng chữ hoa và chữ thường. Chọn **Sửa** để đổi tên, sửa mã hoặc chọn **Xóa lệnh** rồi xác nhận. Đổi tên vẫn giữ ngôi sao.
+
+| Bạn lưu | Khi sử dụng |
+| --- | --- |
+| `/bien-a` → `a=int(input("nhập a:"))` | Gõ `/bien-a` rồi nhấn **Tab** để chèn dòng nhập số nguyên. |
+| `/In` → `print(1)` và `/in` → `print(2)` | Cả hai cùng nằm dưới vạch **I**. Gõ `/I` chỉ gợi ý tên bắt đầu bằng chữ I hoa. |
+| `/anh-tuan`, `/Ánh`, `/bien-a`, `/Đếm`, `/2-so` | Danh sách chia thành các nhóm **A**, **B**, **D**, **#**. Chữ cái tiếng Việt có dấu xếp cùng chữ cái gốc. Số, ký hiệu và chữ ngoài A–Z vào nhóm **#** ở cuối. |
+
+Mỗi nhóm xếp tên theo thứ tự tiếng Anh. Tên có thể dùng chữ, số, dấu gạch ngang và gạch dưới. Các lệnh cũ giữ nguyên cách viết khi nâng cấp. Danh sách và ngôi sao dùng chung cho các tệp trên cùng địa chỉ và vẫn còn sau khi tải lại. Web lưu bằng IndexedDB và không đặt giới hạn số lệnh. Dung lượng thực tế phụ thuộc trình duyệt. Local, GitHub Pages và Vercel có danh sách riêng.
 
 ### Sắp xếp bài theo thư mục
 
@@ -81,7 +90,7 @@ Ruff cũng nhắc khi từ điển lặp khóa, như `{"điểm": 7, "điểm": 
 
 ### Khi chạy lại một bài
 
-Khi bạn mở bài, web có thể chuẩn bị bộ chạy và các gói đi kèm xuất hiện trong các dòng import đầu tệp. Bạn có thể bấm **Chạy mã** ngay trong lúc chuẩn bị. NumPy, SciPy và SymPy có thêm bytecode dựng sẵn bằng đúng phiên bản Python của web để giảm thời gian biên dịch khi import. Lần đầu trên một trình duyệt mới còn phụ thuộc vào tốc độ tải bộ chạy và thư viện.
+Khi mở bài ở chế độ mặc định, web tải lõi WebAssembly và thư viện chuẩn song song với việc mở bộ chạy. Nếu đầu bài có lệnh import một thư viện đi kèm như NumPy, web có thể tải trước cả gói và các thư viện mà gói đó cần. Bạn có thể bấm **Chạy mã** ngay trong lúc này. NumPy, SciPy và SymPy còn có bytecode dựng sẵn để giảm thời gian biên dịch khi import. Trên trình duyệt mới, thời gian đến kết quả đầu tiên phụ thuộc mạng, thiết bị và thư viện của bài.
 
 Những lần chạy sau trong cùng phiên dùng lại thư viện đã nạp. Bạn có thể sửa mã, thêm lệnh import hoặc đổi dữ liệu nhập rồi bấm **Chạy mã**. Biến của chương trình bắt đầu lại từ đầu. Hai thư mục `/home/pyodide` và `/tmp` được tạo mới cho từng lượt. Một số trạng thái bên trong thư viện, chẳng hạn tùy chỉnh toàn cục của NumPy, có thể được giữ trong phiên.
 

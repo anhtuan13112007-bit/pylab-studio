@@ -7,8 +7,8 @@ import { colors, pythonSupport, suggestedPackages } from '../src/editor.js'
 import { starter, examples } from '../src/examples.js'
 import { hint, lintOptions } from '../src/python-lint-rules.js'
 import { EditorState } from '@codemirror/state'
-import { aliasAt } from '../src/snippet-editor.js'
-import { snippetKey, snippetName } from '../src/snippet-store.js'
+import { aliasAt, snippetCompletions } from '../src/snippet-editor.js'
+import { compareSnippets, snippetGroup, snippetKey, snippetName } from '../src/snippet-store.js'
 import { readWorkspace, writeWorkspace, moveFile, filesIn } from '../src/storage.js'
 
 initSync({ module: readFileSync(new URL('../node_modules/@astral-sh/ruff-wasm-web/ruff_wasm_bg.wasm', import.meta.url)) })
@@ -16,16 +16,29 @@ const checker = new Workspace(lintOptions, PositionEncoding.Utf16)
 
 test('Tên gọi tắt hỗ trợ tiếng Việt, chuẩn hóa dấu và giữ phép chia hoặc chuỗi Python', () => {
   assert.equal(snippetName('  biến-A '),'/biến-A')
-  assert.equal(snippetKey('/BIẾN-a'.normalize('NFD')),'/biến-a')
+  assert.equal(snippetKey('/BIẾN-a'.normalize('NFD')),'/BIẾN-a')
   for (const name of ['/','/hai từ','//abc','x/y']) assert.equal(snippetName(name),null)
   function alias(text,pos=text.length) {
     const state = EditorState.create({doc:text,selection:{anchor:pos},extensions:[pythonSupport]})
     return aliasAt(state,pos)
   }
-  assert.deepEqual(alias('    /BIẾN-a'),{from:4,to:11,key:'/biến-a'})
+  assert.deepEqual(alias('    /BIẾN-a'),{from:4,to:11,key:'/BIẾN-a'})
   assert.equal(alias('x /bien-a'),null)
   assert.equal(alias('# /bien-a'),null)
   assert.equal(alias('"""\n/bien-a\n"""',11),null)
+})
+
+test('Nhóm A–Z, phân biệt kiểu chữ và ưu tiên lệnh có sao khi chỉ gõ /', () => {
+  const entries = ['/2-so','/anh','/Đếm','/Anh','/Áo','/Z','/_x','/B']
+    .map(name => ({name,key:name,favorite:['/Z','/Đếm'].includes(name)})).sort(compareSnippets)
+  assert.deepEqual(entries.map(e => snippetGroup(e.name)),['A','A','A','B','D','Z','#','#'])
+  const suggest = doc => snippetCompletions({entries},{
+    state:EditorState.create({doc,selection:{anchor:doc.length},extensions:[pythonSupport]}),pos:doc.length
+  })?.options.map(o => o.label)
+  assert.deepEqual(suggest('/').slice(0,2),['/Đếm','/Z'])
+  assert.deepEqual(suggest('/A'),['/Anh'])
+  assert.deepEqual(suggest('/a'),['/anh'])
+  assert.equal(suggest('10 /'),undefined)
 })
 
 test('Chuẩn bị đúng gói đi kèm từ dòng import, kể cả nhiều tên và tệp cục bộ', () => {

@@ -38,8 +38,10 @@ export function expandAlias(view, store) {
 export function snippetCompletions(store, context) {
   const alias = aliasAt(context.state,context.pos)
   if (!alias) return null
-  const options = store.entries.filter(entry => entry.key.startsWith(alias.key)).map(entry => ({
-    label:entry.name,type:'snippet',apply:(view,_item,from,to) => insertCode(view,entry.code,from,to)
+  const matches = store.entries.filter(entry => entry.key.startsWith(alias.key))
+  if (alias.key === '/') matches.sort((a,b) => Number(!!b.favorite) - Number(!!a.favorite))
+  const options = matches.map(entry => ({
+    label:entry.name,detail:entry.favorite ? '★' : undefined,type:'snippet',apply:(view,_item,from,to) => insertCode(view,entry.code,from,to)
   }))
   return options.length ? {from:alias.from,to:alias.to,options,filter:false} : null
 }

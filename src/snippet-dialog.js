@@ -1,4 +1,4 @@
-import {snippetKey, snippetName} from './snippet-store.js'
+import {snippetGroup, snippetKey, snippetName} from './snippet-store.js'
 
 export function setupSnippetDialog({store, editor, dialog, modal, elem, notify}) {
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('at-python.snippets') : null
@@ -67,9 +67,9 @@ export function setupSnippetDialog({store, editor, dialog, modal, elem, notify})
   function openList() {
     const selected = editor.selection()
     const body = elem('div','workspace-fields')
-    body.append(elem('p','','Gõ tên gọi trên một dòng rồi nhấn Tab, hoặc chọn Chèn bên dưới.'))
+    body.append(elem('p','','Gõ / trên một dòng để xem lệnh có sao trước. Gõ đúng tên rồi nhấn Tab để chèn.'))
     const search = elem('input')
-    search.type = 'search'; search.placeholder = 'Tìm tên gọi…'; search.setAttribute('aria-label','Tìm tên gọi')
+    search.type = 'search'; search.placeholder = 'Tìm tên gọi (phân biệt hoa, thường)…'; search.setAttribute('aria-label','Tìm tên gọi')
     const list = elem('ul','snippet-list')
     const message = elem('p','snippet-empty')
     message.setAttribute('role','status')
@@ -77,8 +77,16 @@ export function setupSnippetDialog({store, editor, dialog, modal, elem, notify})
     function draw() {
       const query = snippetKey(search.value.trim())
       const rows = document.createDocumentFragment()
+      let lastGroup
       for (const entry of store.entries) {
         if (!entry.key.includes(query)) continue
+        const group = snippetGroup(entry.name)
+        if (group !== lastGroup) {
+          const divider = elem('li','snippet-divider',group)
+          divider.setAttribute('aria-label','Nhóm '+group)
+          rows.append(divider)
+          lastGroup = group
+        }
         const row = elem('li','snippet-row')
         const title = elem('div','snippet-summary')
         title.append(elem('code','',entry.name),elem('small','',entry.code.split('\n',1)[0]))
@@ -86,7 +94,24 @@ export function setupSnippetDialog({store, editor, dialog, modal, elem, notify})
         const change = button('Sửa','secondary',() => edit(entry))
         insert.setAttribute('aria-label','Chèn '+entry.name)
         change.setAttribute('aria-label','Sửa '+entry.name)
-        row.append(title,insert,change);rows.append(row)
+        const star = button(entry.favorite ? '★' : '☆','snippet-star',async () => {
+          if (star.disabled) return
+          star.disabled = true
+          try {
+            await store.change(entry,{...entry,favorite:!entry.favorite})
+            channel?.postMessage('changed')
+            if (body.isConnected) {
+              draw()
+              const next = [...list.querySelectorAll('.snippet-star')].find(node => node.dataset.key === entry.key)
+              next?.focus({preventScroll:true})
+            }
+          } catch (err) {star.disabled = false; notify(err.message); refreshQuietly()}
+        })
+        star.dataset.key = entry.key
+        star.title = (entry.favorite ? 'Bỏ yêu thích ' : 'Yêu thích ')+entry.name
+        star.setAttribute('aria-label','Yêu thích '+entry.name)
+        star.setAttribute('aria-pressed',String(!!entry.favorite))
+        row.append(star,title,insert,change);rows.append(row)
       }
       list.replaceChildren(rows)
       message.textContent = list.childElementCount ? '' : (query ? 'Chưa có tên gọi phù hợp.' : 'Chưa có lệnh. Chọn Tạo lệnh để lưu đoạn mã đầu tiên.')

@@ -43,7 +43,8 @@ async function runJob(data, port) {
   }
   try {
     if (!runtime) {
-      runtime = await loadPyodide({indexURL:runtimeIndex, env:{MPLBACKEND:'module://_pylab_matplotlib_backend'}})
+      runtime = await loadPyodide({indexURL:runtimeIndex, packages:data.prepareOnly ? data.packages : [],
+        env:{MPLBACKEND:'module://_pylab_matplotlib_backend'}})
       const sitePackages = runtime.runPython("import sysconfig; sysconfig.get_path('purelib')")
       runtime.FS.writeFile(sitePackages + '/_pylab_matplotlib_backend.py', data.plotBackend, {encoding:'utf8'})
       runtime.registerJsModule('_pylab_display', {send_png:(...args) => sendPlot?.(...args)})

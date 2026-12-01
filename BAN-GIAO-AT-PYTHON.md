@@ -24,7 +24,7 @@ Cập nhật ngày 30/11/2026. AT Python là phòng thực hành Python bằng t
 | Nhập liệu | Dùng `input()` trực tiếp trong Terminal trên trình duyệt hỗ trợ JSPI, hoặc chuẩn bị sẵn các dòng trong thẻ **Đầu vào**. `Ctrl+D` báo hết đầu vào. |
 | Tệp và lưu bài | Tạo, đổi tên, xóa, tải xuống hoặc nhập tệp `.py`. Bài được tự lưu trên thiết bị. Trong **Gói và tệp**, chọn những tệp khác trong bài mà chương trình được phép import. |
 | Bài mẫu | Tám bài có thể tìm theo tên, chủ đề và mô tả. Bao gồm chào hỏi, Fibonacci, kim tự tháp sao, nhập liệu, trung bình, số nguyên tố, đếm từ và phương trình bậc nhất. |
-| Gọi tắt lệnh | Lưu và sửa đoạn Python theo tên như `/bien-a`. Gõ tên rồi nhấn Tab hoặc chọn Chèn trong danh sách theo thứ tự tiếng Việt. Lệnh được lưu tại từng địa chỉ web trong IndexedDB. |
+| Gọi tắt lệnh | Lưu tên phân biệt hoa và thường. Danh sách chia nhóm A–Z. Bấm ☆ để đánh dấu yêu thích, gõ / ở đầu dòng để thấy các lệnh có sao trước. Tab chèn tên chính xác. Dữ liệu IndexedDB cũ được chuyển theo cách viết gốc. |
 | Sắp xếp bài | Enter xác nhận tạo tệp. Tạo thư mục từ thanh bên, kéo tệp để sắp xếp hoặc dùng **⋯ → Di chuyển**. Thư mục, thứ tự và bài cũ cùng lưu dưới khóa workspace hiện hành. |
 | Chụp và đổi cỡ chữ | Máy ảnh lấy toàn bộ mã, gồm dòng đang gấp, và có thể kèm toàn bộ kết quả cùng đồ thị ở Terminal. Ảnh dài được chia trang và tải chung thành ZIP. Toán tử `!=` giữ nguyên hai ký tự. Hai nút kính lúp chỉnh cỡ chữ từ 70% đến 200%. |
 | Thư viện và đồ thị | Đi kèm NumPy, SymPy, SciPy, pandas, Matplotlib, mpmath và micropip. Xem hình Matplotlib trong giao diện và tải PNG. Có thể bật Internet riêng cho bài để nạp gói tương thích. |

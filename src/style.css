@@ -69,7 +69,7 @@ dialog::backdrop{background:#14231970}.dialog-box{padding:22px}.dialog-head{marg
 .dialog-box .permission-choice{display:flex;align-items:center;gap:.6rem;word-break:break-word}
 .dialog-box .permission-choice input{width:1rem;height:1rem;flex:none;accent-color:var(--green)}
 body{isolation:isolate}
-#page-wallpaper{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background-position:center;background-size:cover;opacity:.68}
+#page-wallpaper{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background-position:center;background-size:cover}
 #wallpaper-video{display:block;width:100%;height:100%;object-fit:cover}
 :root[data-theme=dark] #page-wallpaper{opacity:.60}
 #page-image-control,#page-video-control{min-width:0}
@@ -103,9 +103,8 @@ body{isolation:isolate}
 }
 @media(max-width:520px){.saved span,.top-actions .vr{display:none}.crumb,.top-actions{gap:4px}.appearance-button{gap:4px;padding-inline:5px}}
 
-/* Preserve the original video colors in light mode. Give text its own backing. */
-:root[data-theme=light][data-palette=video] #page-wallpaper {opacity:1}
-:root[data-palette=video] :is(#workspace-heading,.library-head,#no-results) {
+/* Back the headings themselves so the photo or video keeps its colors. */
+:root:is([data-palette=image],[data-palette=video]) :is(#workspace-heading,.library-head,#no-results) {
   width:fit-content; max-width:100%; padding:.35em .6em; border-radius:8px;
   background:color-mix(in srgb,var(--surface) 92%,transparent);
 }
@@ -178,6 +177,12 @@ body{isolation:isolate}
 .workspace-fields {display:grid;gap:12px}
 .snippet-code {width:100%;resize:vertical;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink);font:.9rem/1.5 var(--mono);tab-size:4;font-variant-ligatures:none}
 .snippet-list {list-style:none;padding:0;margin:0;max-height:42dvh;overflow:auto}
+.snippet-divider {display:flex;align-items:center;gap:.65rem;margin-top:.6rem;font:600 .82rem var(--mono);color:var(--muted)}
+.snippet-divider::after {content:"";flex:1;border-top:1px solid var(--border)}
+.snippet-star {flex:none;width:32px;height:32px;line-height:1;font-size:1.25rem;border-radius:6px;color:var(--muted)}
+.snippet-star:hover,.snippet-star:focus-visible {background:var(--tint)}
+.snippet-star[aria-pressed=true] {color:#896100}
+:root[data-theme=dark] .snippet-star[aria-pressed=true] {color:#f4cc68}
 .snippet-row {display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
 .snippet-row .secondary {padding:6px 9px;font-size:.85rem}
 .snippet-summary {flex:1;min-width:0;display:grid;gap:3px}
@@ -185,6 +190,11 @@ body{isolation:isolate}
 .snippet-summary small {font-family:var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .snippet-delete {justify-self:start;text-decoration:underline;color:var(--muted)}
 .snippet-empty:empty,.snippet-error:empty {display:none}
+dialog:has(.feature-guide) {width:min(760px,calc(100% - 24px))}
+.feature-guide {width:100%;border-collapse:collapse;text-align:left;font-size:.9rem;line-height:1.55}
+.feature-guide th,.feature-guide td {padding:.65rem .5rem;vertical-align:top;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.feature-guide th:first-child {width:26%}
+.feature-guide thead {background:var(--tint)}
 @media(max-width:600px){#workspace .section-head,.run-tools{flex-wrap:wrap;gap:7px}}
 .workspace-fields p {margin:0;color:var(--muted);font-size:.9rem}
 .workspace-fields select {width:100%;min-width:0}
