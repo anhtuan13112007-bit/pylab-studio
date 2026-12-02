@@ -11,7 +11,7 @@ async function readAsset(path) {
 }
 async function loadSetup() {
   const [scripts, catalog, lockText, scanner, installer] = await Promise.all([
-    Promise.all(['runtime/pyodide.js','runtime/pyodide.asm.js','package-loader.js?protocol=3','runner.js?protocol=4'].map(readAsset)),
+    Promise.all(['runtime/pyodide.js','runtime/pyodide.asm.js','package-loader.js?protocol=4','runner.js?protocol=5'].map(readAsset)),
     readAsset('runtime/package-sources.json').then(JSON.parse),
     readAsset('runtime/pyodide-lock.json'),
     readAsset('workspace-imports.py'), readAsset('install-packages.py?protocol=3')

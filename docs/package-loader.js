@@ -49,6 +49,15 @@ async function loadCatalogPackages(runtime, names, bytecode) {
   })])
   if (names.some(name => !Object.hasOwn(runtime.loadedPackages,name))) throw Error('Gói chưa có trong bản cục bộ hoặc chưa được phép tải.')
 }
+// Cache the compiled application scripts in this worker. Each execution still
+// supplies a fresh globals dictionary and checks the current workspace.
+function compileAsyncScript(runtime, source) {
+  const scope = runtime.toPy({source})
+  try {
+    return runtime.runPython("import ast\ncompile(source, '<AT Python>', 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT, dont_inherit=True)", {globals:scope})
+  } finally {scope.destroy()}
+}
+let compiledInstaller
 async function loadWorkspacePackages(runtime, data, post) {
   const issues = Object.create(null)
   const scope = runtime.toPy({
@@ -58,7 +67,9 @@ async function loadWorkspacePackages(runtime, data, post) {
     load_catalog:names => loadCatalogPackages(runtime,typeof names === 'string' ? [names] : names.toJs(),data.bytecode)
   })
   try {
-    await runtime.runPythonAsync(data.scanner + '\n' + data.installer, {globals:scope})
+    compiledInstaller ??= compileAsyncScript(runtime, data.scanner + '\n' + data.installer)
+    scope.set('_at_installer', compiledInstaller)
+    await runtime.runPythonAsync('await eval(_at_installer)', {globals:scope})
   } finally {scope.destroy()}
   return issues
 }

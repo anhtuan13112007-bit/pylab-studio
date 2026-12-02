@@ -1,6 +1,6 @@
 // The editor owns the worker lifetime. Only runs of the same file with the
 // same permissions share this interpreter. Each run receives a private port.
-let runtime, sendPlot, installedRequirements
+let runtime, sendPlot, installedRequirements, compiledDriver, lastProgram
 self.onmessage = ({data:session, ports:[control]}) => {
   self.onmessage = null
   // Tabs opened before the session protocol was introduced send a single job here.
@@ -95,9 +95,11 @@ async function runJob(data, port) {
     scope.set('_source',data.code)
     scope.set('_filename',data.name)
     scope.set('_stdin',data.stdin)
+    const reuseProgram = lastProgram?.name === data.name && lastProgram.source === data.code
+    scope.set('_compiled', reuseProgram ? lastProgram.code : null)
     post({type:'running'})
     const execTime = performance.now()
-    const ok = await runtime.runPythonAsync(`
+    compiledDriver ??= compileAsyncScript(runtime, `
 import ast, asyncio, inspect, io, json, sys, traceback, linecache, os
 _loop = asyncio.get_event_loop()
 _initial_tasks = asyncio.all_tasks(_loop)
@@ -166,7 +168,8 @@ sys.path.insert(0, os.getcwd())
 linecache.cache[_filename] = (len(_source), None, _source.splitlines(True), _filename)
 _ok = True
 try:
-    _compiled = compile(_source, _filename, 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    if _compiled is None:
+        _compiled = compile(_source, _filename, 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
     _result = eval(_compiled, {'__name__':'__main__', '__file__':_filename})
     if inspect.isawaitable(_result):
         await _result
@@ -229,8 +232,14 @@ linecache.clearcache()
 if 'matplotlib.pyplot' in sys.modules:
     sys.modules['matplotlib.pyplot'].close('all')
 _reusable = not _loop.is_closed() and not (asyncio.all_tasks(_loop) - _initial_tasks)
-_ok
-`, {globals:scope})
+`)
+    scope.set('_at_driver', compiledDriver)
+    await runtime.runPythonAsync('await eval(_at_driver)', {globals:scope})
+    const ok = scope.get('_ok')
+    if (ok && !reuseProgram) {
+      lastProgram?.code.destroy()
+      lastProgram = {name:data.name, source:data.code, code:scope.get('_compiled')}
+    }
     fs.chdir('/')
     for (const path of ['/tmp',folder]) fs.unmount(path)
     fs.chdir(folder)

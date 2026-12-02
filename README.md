@@ -1,5 +1,12 @@
 # AT Python · Phòng thực hành Python
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/at-python-dark.svg">
+  <img src="public/at-python-light.svg" alt="AT Python" width="240">
+</picture>
+
+Logo **Đan màu** dùng chữ π chàm và đất nung thay cho chữ y trong Python. Các chữ còn lại có đầu nét vát và góc bo. Thanh điều hướng máy tính và điện thoại dùng logo ngang theo giao diện sáng hoặc tối. Tab trình duyệt dùng riêng biểu tượng π.
+
 Viết mã Python bằng tiếng Việt, chạy ngay trong trình duyệt và giữ bài làm trên thiết bị. Bản phát hành dùng CPython 3.12.7 qua Pyodide 0.27.7. Cả trình soạn thảo, biểu tượng và bộ chạy Python đều nằm trong bản web.
 
 **[Mở AT Python trên Vercel](https://at-python.vercel.app/)** · [GitHub Pages](https://anhtuan13112007-bit.github.io/pylab-studio/) · [Mã nguồn](https://github.com/anhtuan13112007-bit/pylab-studio)
@@ -91,6 +98,8 @@ Ruff cũng nhắc khi từ điển lặp khóa, như `{"điểm": 7, "điểm": 
 ### Khi chạy lại một bài
 
 Khi mở bài ở chế độ mặc định, web tải lõi WebAssembly và thư viện chuẩn song song với việc mở bộ chạy. Nếu đầu bài có lệnh import một thư viện đi kèm như NumPy, web có thể tải trước cả gói và các thư viện mà gói đó cần. Bạn có thể bấm **Chạy mã** ngay trong lúc này. NumPy, SciPy và SymPy còn có bytecode dựng sẵn để giảm thời gian biên dịch khi import. Trên trình duyệt mới, thời gian đến kết quả đầu tiên phụ thuộc mạng, thiết bị và thư viện của bài.
+
+Các mô-đun thư viện chuẩn dùng lúc khởi động có sẵn bytecode trong `python_stdlib.zip`, cùng với mã nguồn để xem trợ giúp và truy vết lỗi. Bộ chạy cũng biên dịch phần điều khiển và nạp gói một lần trong phiên. Khi chạy lại đúng nội dung tệp vừa chạy thành công, Python dùng lại mã đã biên dịch của tệp. Khi bạn sửa bài, lần chạy kế tiếp biên dịch nội dung mới.
 
 Những lần chạy sau trong cùng phiên dùng lại thư viện đã nạp. Bạn có thể sửa mã, thêm lệnh import hoặc đổi dữ liệu nhập rồi bấm **Chạy mã**. Biến của chương trình bắt đầu lại từ đầu. Hai thư mục `/home/pyodide` và `/tmp` được tạo mới cho từng lượt. Một số trạng thái bên trong thư viện, chẳng hạn tùy chỉnh toàn cục của NumPy, có thể được giữ trong phiên.
 

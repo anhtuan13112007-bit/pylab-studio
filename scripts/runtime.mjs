@@ -6,9 +6,17 @@ const destination = new URL('../public/runtime/', import.meta.url)
 const built = new URL('../docs/runtime/', import.meta.url)
 const upstream = new URL('../node_modules/pyodide/', import.meta.url)
 await mkdir(destination, { recursive: true })
-for (const file of ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json']) {
+for (const file of ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'pyodide-lock.json']) {
   await copyFile(new URL(file, upstream), new URL(file, destination))
 }
+
+// Compile with exactly the CPython which will read the bytecode in the browser.
+const {loadPyodide} = await import('pyodide')
+const python = await loadPyodide({packageCacheDir:fileURLToPath(destination)})
+python.FS.writeFile('/tmp/stdlib-source.zip', await readFile(new URL('python_stdlib.zip', upstream)))
+const stdlibScript = await readFile(new URL('./stdlib-bytecode.py', import.meta.url), 'utf8')
+python.runPython(stdlibScript)
+await writeFile(new URL('python_stdlib.zip', destination), python.FS.readFile('/tmp/stdlib-browser.zip'))
 
 const lock = JSON.parse(await readFile(new URL('pyodide-lock.json', upstream), 'utf8'))
 const bundled = new Set()
@@ -72,7 +80,7 @@ for (const directory of [destination,built]) {
   } catch (error) { if (error.code !== 'ENOENT') throw error }
 }
 catalog.bytecode = {}
-let python
+let cacheCompilerReady = false
 for (const name of ['numpy','scipy','sympy']) {
   const wheel = lock.packages[name]
   const key = createHash('sha256').update(compiler + lock.info.version + wheel.sha256).digest('hex').slice(0,16)
@@ -83,11 +91,10 @@ for (const name of ['numpy','scipy','sympy']) {
     if (bytes) break
   }
   if (!bytes) {
-    if (!python) {
-      const {loadPyodide} = await import('pyodide')
-      python = await loadPyodide({packageCacheDir:fileURLToPath(destination)})
+    if (!cacheCompilerReady) {
       await python.loadPackage(['numpy','scipy','sympy'],{checkIntegrity:true})
       python.runPython(compiler)
+      cacheCompilerReady = true
     }
     python.FS.writeFile('/tmp/source.whl',await readFile(new URL(wheel.file_name,destination)))
     python.runPython("with open('/tmp/cache.zip','wb') as out: out.write(build_cache('/tmp/source.whl'))")
