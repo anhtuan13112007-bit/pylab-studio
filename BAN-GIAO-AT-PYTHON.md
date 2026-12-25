@@ -92,3 +92,26 @@ Màu thể hiện vai trò cú pháp. Kiểm tra tĩnh có thể phát hiện t�
 | `43a8789` | Dùng lại bộ chạy và thư viện, tăng độ tương phản chữ trên nền ảnh/video |
 | `7e8033b`, `d4a13c9` | Tô màu lời gọi hàm, kiểm tra bằng Ruff, đưa web lên tên miền Vercel |
 | 29/11/2026 | Kết nối GitHub với dự án Vercel, dựng tự động từ mã nguồn, mở rộng màu và gợi ý tiếng Việt, thêm bộ kiểm thử trình soạn thảo và hồ sơ bàn giao |
+
+## Soát bảo mật và vận hành (25/12/2026)
+
+Đối chiếu với hai tài liệu về lỗi hay gặp khi vibe code (10 lỗi bảo mật API, 4 bẫy chi phí và pháp lý). AT Python là web tĩnh: không có máy chủ riêng, đăng nhập, database hay khóa API, nên phần lớn các mục không áp dụng.
+
+| Mục | Kết quả |
+| --- | --- |
+| Đăng nhập, phân quyền, SQL injection, CORS, API AI, gửi tin quảng cáo | Không áp dụng. Bài làm nằm trong trình duyệt của người học |
+| Lộ khóa | Không thấy khóa nào trong mã và lịch sử Git. GitHub đang bật quét khóa và chặn đẩy khóa |
+| Chạy mã lạ | Đã tốt. Python chạy trong iframe cách ly, tắt mạng mặc định, gọi trang lạ bị từ chối, tài nguyên có kiểm tra SHA-256 |
+| Vòng lặp vô hạn | Đã tốt. Tự dừng sau 5 phút, `Shift+F5` dừng ngay, in tối đa 65.536 ký tự |
+| Thư viện | `npm audit` không có lỗ hổng, Vercel cài bằng `npm ci` |
+| Header bảo vệ | **Đã sửa.** Bản Vercel thiếu các header mà `serve.mjs` có, nên web lạ có thể nhúng AT Python vào khung. Thêm vào `vercel.json`, có test giữ hai nơi khớp nhau |
+| Băng thông | Lần đầu mở tải khoảng 7 MB, mở lại gần như 0. Gói Hobby không tự tính tiền thêm, vượt mức thì web bị tạm dừng. **Đã thêm** cache lâu dài cho `/assets/` |
+| Khả năng tiếp cận | Kiểm bằng axe ở nền sáng, nền tối, bốn hộp thoại và thư viện mẫu; đi hết trang bằng phím Tab được. Chỉ có đồng hồ ở Terminal thiếu tương phản (3,58 lần), **đã sửa** |
+
+GitHub Pages không cho đặt header, nên bản Pages vẫn không có lớp chống nhúng khung. Bản đó không có đăng nhập nên rủi ro thấp.
+
+**Để lần sau, xếp theo mức cần thiết:**
+
+1. **Mất bài khi mở hai tab** (tìm thấy khi soát, đã thử lại được). `persist()` ghi cả danh sách tệp mỗi khi tab bị ẩn hay đóng, kể cả khi không sửa gì. Sửa bài ở tab hai, đóng tab hai, rồi ghé tab một và rời đi thì bản cũ ở tab một đè lên bài mới. Hướng sửa: chỉ ghi khi có thay đổi chưa lưu, và nghe sự kiện `storage` để tab kia nhận bản mới.
+2. Khi web được chia sẻ rộng: xem mục Usage của Vercel mỗi tháng. Bị tải dồn dập thì bật Attack Challenge Mode trong mục Firewall.
+3. Bật Dependabot security updates trên GitHub (hiện đang tắt) để có sẵn bản vá khi thư viện có lỗ hổng.

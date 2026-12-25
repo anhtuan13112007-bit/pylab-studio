@@ -146,3 +146,11 @@ test('Các lượt chạy trong một phiên dùng cổng riêng và đổi phi�
   assert.equal(frames.size,0)
   assert.equal(ports.size,3)
 })
+
+test('Bản Vercel gửi cùng các header bảo vệ như bản chạy trên máy', async () => {
+  const serve = await readFile(new URL('./serve.mjs',import.meta.url),'utf8')
+  const local = vm.runInNewContext('(' + serve.match(/const headers = (\{[\s\S]+?\r?\n\})/)[1] + ')')
+  const {headers} = JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'))
+  const everywhere = headers.find(rule => rule.source === '/(.*)').headers
+  assert.deepEqual(Object.fromEntries(everywhere.map(({key,value}) => [key,value])),{...local})
+})
